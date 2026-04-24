@@ -1,0 +1,3836 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>† journal</title>
+<meta name="description" content="wellness · beauty · self — あなただけのウェルネスジャーナル">
+<meta name="theme-color" content="#0c0b0d">
+
+<!-- PWA: ホーム画面に追加 -->
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="† journal">
+
+<!-- OGP (SNSシェア用) -->
+
+<meta property="og:title" content="† journal — wellness diary">
+<meta property="og:description" content="wellness · beauty · self">
+<meta property="og:type" content="website">
+
+<!-- フォント -->
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Sans+JP:wght@200;300;400&family=UnifrakturMaguntia&family=Metal+Mania&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0c0b0d;
+  --surface: #161418;
+  --surface2: #1e1b20;
+  --border: rgba(201,170,195,0.12);
+  --border-bright: rgba(201,170,195,0.3);
+  --mauve: #c9aac3;
+  --mauve-dim: rgba(201,170,195,0.4);
+  --mauve-glow: rgba(201,170,195,0.07);
+  --rose: #d4849e;
+  --chrome: #e8dde6;
+  --dust: #7a6872;
+  --white: #f0eaee;
+  --neon-pink: #ff6eb4;
+  --neon-glow: rgba(255,110,180,0.4);
+}
+
+- { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+  background:var(–bg);
+  color:var(–white);
+  font-family:‘Noto Sans JP’, sans-serif;
+  font-weight:200;
+  min-height:100vh;
+  overflow-x:hidden;
+  }
+
+/* grain */
+body::before {
+content:’’; position:fixed; inset:0; pointer-events:none; z-index:999;
+background-image:url(“data:image/svg+xml,%3Csvg xmlns=‘http://www.w3.org/2000/svg’ width=‘300’ height=‘300’%3E%3Cfilter id=‘g’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.75’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘300’ height=‘300’ filter=‘url(%23g)’ opacity=‘0.055’/%3E%3C/svg%3E”);
+opacity:0.6;
+}
+body::after {
+content:’’; position:fixed; inset:0; pointer-events:none;
+background:
+radial-gradient(ellipse 60% 40% at 15% 20%, rgba(201,170,195,0.04) 0%, transparent 70%),
+radial-gradient(ellipse 50% 30% at 85% 75%, rgba(212,132,158,0.05) 0%, transparent 70%);
+}
+
+/* ── PAGES ── */
+.page { display:none; padding-bottom:88px; }
+.page.active { display:block; }
+
+/* ── HEADER ── */
+header {
+position:relative; padding:20px 24px 16px;
+border-bottom:1px solid var(–border); overflow:hidden;
+}
+header::before {
+content:’☆｡･:*:･ﾟ★ ✮⋆₊˚ ☠︎︎ ✮⋆₊˚ ★･ﾟ:*:･｡☆ ✮⋆₊˚ ☠︎︎ ✮⋆₊˚ ☆｡･:*:･ﾟ★’;
+position:absolute; top:0; left:0; right:0;
+font-size:7px; letter-spacing:2px; color:rgba(201,170,195,0.25);
+text-align:center; padding-top:2px; white-space:nowrap; overflow:hidden;
+}
+.header-inner { display:flex; align-items:flex-end; justify-content:space-between; padding-top:10px; }
+.logo-cross { font-size:11px; color:var(–mauve); letter-spacing:6px; margin-bottom:4px; display:block; }
+.logo-main {
+font-family:‘UnifrakturMaguntia’, cursive;
+font-size:30px; color:var(–chrome); line-height:1;
+text-shadow:0 0 20px rgba(201,170,195,0.3), 0 2px 4px rgba(0,0,0,0.8);
+letter-spacing:2px;
+}
+.logo-sub {
+font-family:‘Cormorant Garamond’, serif; font-style:italic;
+font-size:9px; letter-spacing:4px; color:var(–dust); text-transform:lowercase; margin-top:3px;
+}
+.header-right { text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+.date-pill {
+font-family:‘Cormorant Garamond’, serif; font-size:10px; letter-spacing:2px;
+color:var(–mauve-dim); border:1px solid var(–border); padding:3px 10px;
+}
+.streak-pill {
+font-family:‘Cormorant Garamond’, serif; font-size:9px; letter-spacing:1px;
+color:var(–rose); border:1px solid rgba(212,132,158,0.2); padding:3px 10px;
+background:rgba(212,132,158,0.06);
+}
+.weather-pill {
+font-family:‘Cormorant Garamond’,serif; font-size:11px; letter-spacing:1px;
+color:var(–chrome); border:1px solid var(–border); padding:3px 10px;
+display:flex; align-items:center; gap:5px; cursor:pointer;
+transition:border-color 0.2s; background:rgba(201,170,195,0.03);
+}
+.weather-pill:hover { border-color:var(–mauve-dim); }
+#weatherTemp { font-style:italic; }
+
+/* ── PHOTO BANNER ── */
+.photo-section { position:relative; height:200px; overflow:hidden; cursor:pointer; }
+.photo-bg {
+width:100%; height:100%;
+background:linear-gradient(160deg,#1a1320 0%,#0e0c10 50%,#140f16 100%);
+display:flex; align-items:center; justify-content:center; position:relative;
+}
+.photo-bg img { width:100%; height:100%; object-fit:cover; filter:grayscale(40%) contrast(1.1) brightness(0.75); display:none; }
+.photo-bg img.visible { display:block; }
+.photo-frame { position:absolute; inset:12px; border:1px solid var(–border-bright); pointer-events:none; z-index:2; }
+.photo-frame::before { content:’’; position:absolute; top:-1px; left:20px; right:20px; height:1px; background:var(–mauve-dim); }
+.photo-frame::after  { content:’’; position:absolute; bottom:-1px; left:20px; right:20px; height:1px; background:var(–mauve-dim); }
+.corner { position:absolute; font-size:10px; color:var(–mauve); z-index:3; }
+.corner.tl{top:16px;left:16px} .corner.tr{top:16px;right:16px;transform:scaleX(-1)}
+.corner.bl{bottom:16px;left:16px;transform:scaleY(-1)} .corner.br{bottom:16px;right:16px;transform:scale(-1)}
+.upload-placeholder { display:flex; flex-direction:column; align-items:center; gap:8px; z-index:3; transition:opacity 0.3s; }
+.upload-placeholder.hidden { opacity:0; pointer-events:none; }
+.upload-cross { font-size:32px; color:var(–mauve-dim); animation:breathe 3s ease-in-out infinite; }
+@keyframes breathe { 0%,100%{opacity:0.6;transform:scale(1)} 50%{opacity:1;transform:scale(1.05)} }
+.upload-text { font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:12px; color:var(–dust); letter-spacing:3px; }
+.upload-hint { font-size:8px; letter-spacing:2px; color:rgba(122,104,114,0.5); font-family:‘Cormorant Garamond’,serif; }
+.wings { position:absolute; bottom:0; left:0; right:0; text-align:center; font-size:28px; z-index:3; color:rgba(201,170,195,0.15); line-height:1; pointer-events:none; letter-spacing:-4px; }
+.photo-overlay-text { position:absolute; bottom:20px; left:0; right:0; text-align:center; z-index:4; pointer-events:none; }
+.photo-overlay-main { font-family:‘UnifrakturMaguntia’,cursive; font-size:16px; color:rgba(232,221,230,0.6); letter-spacing:4px; text-shadow:0 2px 8px rgba(0,0,0,0.8); }
+input[type=“file”] { display:none; }
+
+/* ── QUOTE (英語＋Metal Mania) ── */
+.quote-block {
+padding:22px 24px 20px;
+border-bottom:1px solid var(–border);
+position:relative; overflow:hidden;
+}
+.quote-block::before {
+content:’’;
+position:absolute; left:0; top:0; bottom:0; width:2px;
+background:linear-gradient(180deg, transparent, var(–mauve-dim), transparent);
+}
+.quote-block::after { content:‘✮⋆₊˚’; position:absolute; right:24px; top:50%; transform:translateY(-50%); font-size:10px; color:var(–mauve-dim); }
+.quote-ornament { font-family:‘UnifrakturMaguntia’,cursive; font-size:40px; color:var(–mauve-dim); line-height:0.5; display:block; margin-bottom:10px; }
+
+/* ★ Metal Mania for poem lines */
+.quote-line1 {
+font-family:‘Metal Mania’, cursive;
+font-size:15px; line-height:1.5; letter-spacing:1px;
+color:var(–chrome);
+text-shadow:0 0 12px rgba(201,170,195,0.25);
+}
+.quote-line2 {
+font-family:‘Metal Mania’, cursive;
+font-size:13px; line-height:1.5; letter-spacing:1px;
+color:var(–mauve);
+text-shadow:0 0 10px rgba(201,170,195,0.3);
+margin-top:4px;
+}
+.quote-dash {
+font-family:‘Cormorant Garamond’, serif; font-style:italic;
+color:var(–dust); font-size:11px; letter-spacing:3px;
+display:block; margin-top:2px;
+}
+
+.quote-author {
+font-family:‘Cormorant Garamond’,serif; font-size:9px; letter-spacing:4px;
+color:var(–dust); text-transform:uppercase; margin-top:12px;
+display:flex; align-items:center; gap:8px;
+}
+.quote-author::before { content:’†’; color:var(–mauve-dim); font-size:12px; }
+
+/* ── SECTION ── */
+.section { padding:18px 24px; border-bottom:1px solid var(–border); }
+.section-header { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+.section-cross { font-size:10px; color:var(–mauve-dim); flex-shrink:0; }
+.section-label {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:11px; letter-spacing:4px; color:var(–dust);
+}
+.section-line { flex:1; height:1px; background:linear-gradient(90deg, var(–border-bright), transparent); }
+
+/* ── MOOD ── */
+.mood-row { display:flex; gap:8px; }
+.mood-tile {
+flex:1; padding:10px 4px 8px;
+background:var(–surface); border:1px solid var(–border);
+display:flex; flex-direction:column; align-items:center; gap:3px;
+cursor:pointer; transition:all 0.25s; position:relative; overflow:hidden;
+}
+.mood-tile::after { content:’’; position:absolute; bottom:0; left:0; right:0; height:1px; background:var(–mauve); transform:scaleX(0); transition:transform 0.25s; }
+.mood-tile:hover::after, .mood-tile.sel::after { transform:scaleX(1); }
+.mood-tile .em { font-size:18px; }
+.mood-tile .lb { font-family:‘Cormorant Garamond’,serif; font-size:7px; letter-spacing:1px; color:var(–dust); }
+.mood-tile.sel { background:var(–mauve-glow); border-color:var(–mauve-dim); }
+.mood-tile.sel .lb { color:var(–mauve); }
+
+/* ── METRICS ── */
+.metrics-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.metric-card {
+background:var(–surface); border:1px solid var(–border);
+padding:14px 12px; cursor:pointer; transition:all 0.25s; position:relative;
+}
+.metric-card:hover { border-color:var(–border-bright); }
+.metric-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:6px; }
+.metric-icon { font-size:16px; transition:transform 0.2s; }
+.metric-card:hover .metric-icon { transform:scale(1.1); }
+.metric-tag { font-family:‘Cormorant Garamond’,serif; font-size:7px; letter-spacing:2px; color:var(–dust); text-transform:uppercase; border:1px solid var(–border); padding:1px 5px; }
+.metric-val { font-family:‘Cormorant Garamond’,serif; font-size:28px; color:var(–chrome); line-height:1; }
+.metric-val sup { font-size:11px; color:var(–mauve); vertical-align:super; }
+.metric-desc { font-size:9px; color:var(–dust); margin-top:3px; font-weight:300; }
+.metric-bar { margin-top:10px; height:1px; background:var(–surface2); position:relative; }
+.metric-fill { position:absolute; left:0; top:0; height:1px; background:linear-gradient(90deg,var(–dust),var(–mauve)); animation:barIn 1.2s ease-out forwards; }
+@keyframes barIn { from{width:0} }
+
+/* ── CHECKLIST with NEON effect ── */
+.check-item {
+display:flex; align-items:flex-start; gap:14px;
+padding:12px 0; border-bottom:1px solid var(–border);
+cursor:pointer; transition:all 0.2s; position:relative;
+}
+.check-item:last-child { border-bottom:none; }
+.check-item:hover { padding-left:6px; }
+
+/* neon flash on complete */
+.check-item.neon-flash {
+animation: neonBurst 0.6s ease forwards;
+}
+@keyframes neonBurst {
+0%   { background:transparent; }
+15%  { background:rgba(255,110,180,0.22); box-shadow:inset 0 0 28px rgba(255,110,180,0.18); }
+50%  { background:rgba(255,110,180,0.10); }
+100% { background:transparent; }
+}
+
+.ci-sym {
+width:16px; height:16px; flex-shrink:0; margin-top:1px;
+display:flex; align-items:center; justify-content:center;
+font-size:12px; color:var(–dust); transition:all 0.3s;
+}
+.ci-sym.done {
+color:var(–neon-pink);
+text-shadow:
+0 0 4px var(–neon-pink),
+0 0 10px var(–neon-pink),
+0 0 20px var(–neon-glow),
+0 0 40px rgba(255,110,180,0.3);
+animation: neonPulse 1.8s ease-in-out infinite;
+}
+@keyframes neonPulse {
+0%,100% {
+text-shadow:
+0 0 4px var(–neon-pink),
+0 0 10px var(–neon-pink),
+0 0 20px var(–neon-glow);
+}
+50% {
+text-shadow:
+0 0 6px #fff,
+0 0 14px var(–neon-pink),
+0 0 28px var(–neon-glow),
+0 0 52px rgba(255,110,180,0.25);
+}
+}
+/* task neon同様 */
+.task-sym.done {
+color:var(–neon-pink);
+text-shadow:
+0 0 4px var(–neon-pink),
+0 0 10px var(–neon-pink),
+0 0 20px var(–neon-glow),
+0 0 40px rgba(255,110,180,0.3);
+animation: neonPulse 1.8s ease-in-out infinite;
+}
+.task-row.neon-flash { animation:neonBurst 0.6s ease forwards; }
+
+.ci-info { flex:1; }
+.ci-name { font-size:13px; font-weight:300; line-height:1.3; transition:all 0.3s; }
+.ci-name.done {
+text-decoration:line-through;
+color:var(–dust);
+}
+.ci-meta { font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:9px; letter-spacing:2px; color:var(–dust); margin-top:2px; }
+
+/* ── WING DIVIDER ── */
+.wing-divider {
+text-align:center; padding:9px 0;
+font-size:10px; color:rgba(201,170,195,0.2); letter-spacing:1px;
+border-bottom:1px solid var(–border);
+overflow:hidden; white-space:nowrap;
+}
+
+/* ────────────────────────
+TASKS PAGE
+──────────────────────── */
+.page-header {
+padding:20px 24px 16px;
+border-bottom:1px solid var(–border);
+display:flex; align-items:center; justify-content:space-between;
+}
+.page-title {
+font-family:‘UnifrakturMaguntia’, cursive;
+font-size:22px; color:var(–chrome);
+text-shadow:0 0 16px rgba(201,170,195,0.2);
+}
+.add-task-btn {
+background:transparent; border:1px solid var(–border-bright);
+color:var(–mauve); padding:6px 14px; cursor:pointer;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:12px; letter-spacing:2px; transition:all 0.25s;
+}
+.add-task-btn:hover { background:var(–mauve-glow); border-color:var(–mauve); }
+
+.task-input-row {
+display:none; padding:12px 24px;
+border-bottom:1px solid var(–border); gap:10px; align-items:center;
+}
+.task-input-row.visible { display:flex; }
+.task-input {
+flex:1; background:var(–surface); border:1px solid var(–border);
+color:var(–white); padding:8px 12px;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:13px; letter-spacing:1px; outline:none;
+transition:border-color 0.2s;
+}
+.task-input:focus { border-color:var(–mauve-dim); }
+.task-input::placeholder { color:var(–dust); }
+.task-submit {
+background:transparent; border:1px solid var(–mauve-dim);
+color:var(–mauve); padding:8px 14px; cursor:pointer;
+font-size:12px; letter-spacing:2px; transition:all 0.2s;
+}
+.task-submit:hover { background:var(–mauve-glow); }
+
+.task-categories { display:flex; gap:8px; padding:14px 24px; overflow-x:auto; border-bottom:1px solid var(–border); }
+.task-categories::-webkit-scrollbar { display:none; }
+.cat-pill {
+white-space:nowrap; padding:5px 14px;
+border:1px solid var(–border); background:var(–surface);
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:10px; letter-spacing:2px; color:var(–dust);
+cursor:pointer; transition:all 0.2s; flex-shrink:0;
+}
+.cat-pill.active { border-color:var(–mauve-dim); color:var(–mauve); background:var(–mauve-glow); }
+
+.tasks-list { padding:0 24px; }
+.task-row {
+display:flex; align-items:flex-start; gap:12px;
+padding:13px 0; border-bottom:1px solid var(–border);
+cursor:pointer; transition:all 0.2s; position:relative;
+}
+.task-row:last-child { border-bottom:none; }
+.task-row:hover { padding-left:4px; }
+.task-row.neon-flash { animation:neonBurst 0.5s ease forwards; }
+
+.task-sym {
+width:14px; height:14px; flex-shrink:0; margin-top:2px;
+font-size:11px; color:var(–dust); transition:all 0.3s;
+display:flex; align-items:center; justify-content:center;
+}
+.task-sym.done {
+color:var(–neon-pink);
+text-shadow:0 0 6px var(–neon-pink), 0 0 14px var(–neon-glow);
+animation:neonPulse 2s ease-in-out infinite;
+}
+.task-body { flex:1; }
+.task-name { font-size:13px; font-weight:300; transition:all 0.2s; }
+.task-name.done { text-decoration:line-through; color:var(–dust); }
+.task-cat-label {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:9px; letter-spacing:2px; color:var(–dust); margin-top:2px;
+}
+.task-del {
+color:rgba(122,104,114,0.3); font-size:11px; padding:2px 6px;
+transition:color 0.2s; flex-shrink:0; margin-top:1px;
+}
+.task-del:hover { color:rgba(212,132,158,0.5); }
+
+.tasks-empty {
+text-align:center; padding:40px 24px;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:13px; letter-spacing:2px; color:var(–dust);
+}
+
+/* ────────────────────────
+STATS / PDF PAGE
+──────────────────────── */
+.log-section { padding:18px 24px; border-bottom:1px solid var(–border); }
+.log-title {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:11px; letter-spacing:4px; color:var(–dust);
+margin-bottom:14px; display:flex; align-items:center; gap:10px;
+}
+.log-title::before { content:‘✦’; color:var(–mauve-dim); }
+.log-title::after { content:’’; flex:1; height:1px; background:linear-gradient(90deg,var(–border-bright),transparent); }
+
+.log-entry {
+display:flex; align-items:center; gap:12px;
+padding:10px 0; border-bottom:1px solid var(–border);
+font-size:12px; font-weight:300;
+}
+.log-entry:last-child { border-bottom:none; }
+.log-date {
+font-family:‘Cormorant Garamond’,serif; font-size:10px; letter-spacing:2px;
+color:var(–dust); min-width:60px;
+}
+.log-mood { font-size:16px; }
+.log-kcal { font-family:‘Cormorant Garamond’,serif; font-size:13px; color:var(–mauve); margin-left:auto; }
+.log-tag {
+font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:8px;
+letter-spacing:1px; color:var(–dust); border:1px solid var(–border); padding:1px 6px;
+}
+
+.pdf-btn {
+display:flex; align-items:center; justify-content:center; gap:10px;
+margin:20px 24px; padding:14px;
+border:1px solid var(–border-bright); background:var(–surface);
+cursor:pointer; transition:all 0.25s;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:13px; letter-spacing:3px; color:var(–mauve);
+}
+.pdf-btn:hover { background:var(–mauve-glow); border-color:var(–mauve); box-shadow:0 0 20px rgba(201,170,195,0.08); }
+.pdf-icon { font-size:16px; }
+
+/* ────────────────────────
+BOTTOM NAV
+──────────────────────── */
+.spacer { height:20px; }
+nav {
+position:fixed; bottom:0; left:0; right:0;
+background:rgba(12,11,13,0.97); border-top:1px solid var(–border);
+display:flex; backdrop-filter:blur(16px);
+padding:8px 0 calc(8px + env(safe-area-inset-bottom));
+}
+nav::before {
+content:’｡:*:♡━━━✮⋆₊˚☠︎︎˚⋆₊✮━━━♡:*:｡’;
+position:absolute; top:-1px; left:0; right:0;
+font-size:7px; letter-spacing:2px; color:rgba(201,170,195,0.2);
+text-align:center; white-space:nowrap; overflow:hidden;
+}
+.ni {
+flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;
+cursor:pointer; padding:4px 2px; position:relative;
+transition:transform 0.2s;
+}
+.ni:active { transform:scale(0.92); }
+.ni-icon { font-size:16px; line-height:1; transition:all 0.25s; }
+.nl {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:7px; letter-spacing:1.5px; color:var(–dust);
+transition:all 0.25s;
+}
+
+/* default active */
+.ni.active .nl { color:var(–mauve); }
+.ni.active .ni-icon {
+filter:
+drop-shadow(0 0 6px rgba(201,170,195,0.9))
+drop-shadow(0 0 12px rgba(201,170,195,0.5));
+}
+/* tap flash */
+.ni.tapped .ni-icon {
+filter:
+drop-shadow(0 0 10px #fff)
+drop-shadow(0 0 18px var(–neon-pink))
+drop-shadow(0 0 30px rgba(255,110,180,0.5));
+}
+
+/* ME centre — シンプル大きめ、丸なし */
+.ni-me {
+flex:0 0 56px;
+}
+.ni-me .ni-icon {
+font-size:22px;
+}
+.ni-me.active .ni-icon {
+filter:
+drop-shadow(0 0 8px rgba(201,170,195,0.95))
+drop-shadow(0 0 16px rgba(201,170,195,0.6));
+}
+.ni-me.tapped .ni-icon {
+filter:
+drop-shadow(0 0 12px #fff)
+drop-shadow(0 0 22px var(–neon-pink))
+drop-shadow(0 0 40px rgba(255,110,180,0.5));
+}
+
+/* ── ROUTINE EDIT ── */
+.routine-edit-btn {
+background:transparent; border:1px solid var(–border);
+color:var(–dust); font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:9px; letter-spacing:2px; padding:3px 10px;
+cursor:pointer; transition:all 0.2s; margin-left:8px;
+}
+.routine-edit-btn:hover, .routine-edit-btn.active {
+border-color:var(–mauve-dim); color:var(–mauve);
+}
+.routine-add-row {
+display:flex; gap:8px; padding:10px 0 4px; align-items:flex-start; flex-wrap:wrap;
+}
+.routine-add-input {
+flex:1; min-width:0;
+background:var(–bg); border:1px solid var(–border); color:var(–white);
+padding:8px 10px; outline:none;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:13px; letter-spacing:1px; transition:border-color 0.2s;
+}
+.routine-add-input:focus { border-color:var(–mauve-dim); }
+.routine-add-input::placeholder { color:var(–dust); }
+.routine-add-select, .task-cat-select {
+background:var(–bg); border:1px solid var(–border); color:var(–dust);
+padding:8px 8px; outline:none;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:11px; letter-spacing:1px; cursor:pointer;
+transition:border-color 0.2s; flex:1;
+}
+.routine-add-select:focus, .task-cat-select:focus { border-color:var(–mauve-dim); }
+.routine-add-submit {
+background:transparent; border:1px solid var(–border-bright);
+color:var(–mauve); padding:8px 14px; cursor:pointer;
+font-size:13px; transition:all 0.2s;
+}
+.routine-add-submit:hover { background:var(–mauve-glow); }
+.routine-del-btn {
+color:rgba(122,104,114,0.25); font-size:10px; background:none; border:none;
+cursor:pointer; padding:0 0 0 6px; transition:color 0.2s; flex-shrink:0;
+display:none;
+}
+.routine-del-btn.visible { display:block; }
+.routine-del-btn:hover { color:rgba(255,110,180,0.45); }
+
+/* ── WATER TRACKER ── */
+.water-btn {
+flex:1; padding:7px 4px;
+background:var(–bg); border:1px solid var(–border);
+color:var(–mauve); font-family:‘Cormorant Garamond’,serif;
+font-style:italic; font-size:11px; letter-spacing:1px;
+cursor:pointer; transition:all 0.2s; text-align:center;
+}
+.water-btn:hover { border-color:var(–mauve-dim); background:var(–mauve-glow); }
+.water-btn:active { transform:scale(0.96); }
+.water-btn-sm { flex:0 0 36px; font-size:13px; }
+.water-dot {
+width:10px; height:10px; border-radius:50%;
+background:var(–mauve-dim); transition:all 0.3s;
+border:1px solid var(–border);
+}
+.water-dot.full-500 { background:var(–mauve); box-shadow:0 0 4px rgba(201,170,195,0.4); }
+.water-dot.full-250 { background:rgba(201,170,195,0.45); }
+
+/* ── TIME PROGRESS ── */
+.time-grid {
+display:grid; grid-template-columns:1fr 1fr; gap:8px;
+}
+.time-card {
+background:var(–surface); border:1px solid var(–border);
+padding:10px 12px; position:relative; overflow:hidden;
+}
+.time-card-label {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:8px; letter-spacing:3px; color:var(–dust);
+margin-bottom:6px; display:flex; align-items:center; justify-content:space-between;
+}
+.time-pct {
+font-family:‘Cormorant Garamond’,serif;
+font-size:20px; color:var(–chrome); line-height:1;
+}
+.time-pct sup { font-size:9px; color:var(–mauve); }
+.time-remain {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:8px; color:var(–dust); margin-top:2px; letter-spacing:1px;
+}
+.time-bar-wrap { margin-top:8px; height:2px; background:var(–surface2); }
+.time-bar-fill {
+height:2px; border-radius:1px;
+transition:width 1s ease;
+}
+.time-bar-fill.day   { background:linear-gradient(90deg,var(–dust),var(–mauve)); }
+.time-bar-fill.week  { background:linear-gradient(90deg,var(–dust),var(–rose)); }
+.time-bar-fill.month { background:linear-gradient(90deg,var(–dust),#a090c8); }
+.time-bar-fill.year  { background:linear-gradient(90deg,var(–dust),#c8a060); }
+/* subtle tick marks */
+.time-ticks {
+display:flex; gap:0; margin-top:4px;
+height:4px; position:relative;
+}
+.time-tick {
+flex:1; border-right:1px solid var(–border);
+height:100%;
+}
+.time-tick:last-child { border-right:none; }
+
+/* ────────────────────────
+MORE MENU
+──────────────────────── */
+.more-menu {
+position:fixed; bottom:72px; right:12px;
+background:var(–surface2); border:1px solid var(–border-bright);
+z-index:150; display:none; flex-direction:column;
+min-width:150px;
+animation:fadeRise 0.2s ease;
+box-shadow:0 0 20px rgba(12,11,13,0.8);
+}
+.more-menu.open { display:flex; }
+.more-item {
+padding:12px 18px; cursor:pointer; transition:all 0.2s;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:13px; letter-spacing:2px; color:var(–white);
+display:flex; align-items:center; gap:10px;
+border-bottom:1px solid var(–border);
+}
+.more-item:last-child { border-bottom:none; }
+.more-item:hover { background:var(–mauve-glow); color:var(–mauve); }
+
+/* ────────────────────────
+DIARY PAGE
+──────────────────────── */
+.diary-grid {
+display:grid; grid-template-columns:repeat(3,1fr); gap:2px;
+padding:2px;
+}
+.diary-thumb {
+aspect-ratio:1; overflow:hidden; cursor:pointer;
+position:relative; background:var(–surface);
+}
+.diary-thumb img {
+width:100%; height:100%; object-fit:cover;
+filter:grayscale(25%) contrast(1.05);
+transition:filter 0.25s;
+}
+.diary-thumb:hover img { filter:grayscale(0%) contrast(1.1); }
+.diary-thumb-overlay {
+position:absolute; inset:0;
+background:linear-gradient(to top, rgba(12,11,13,0.7) 0%, transparent 50%);
+opacity:0; transition:opacity 0.25s;
+display:flex; align-items:flex-end; padding:6px;
+}
+.diary-thumb:hover .diary-thumb-overlay { opacity:1; }
+.diary-thumb-mood { font-size:14px; }
+.diary-thumb-tag {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:8px; letter-spacing:2px; color:var(–mauve-dim);
+margin-left:auto;
+}
+.diary-empty {
+grid-column:span 3; text-align:center; padding:48px 24px;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:13px; letter-spacing:3px; color:var(–dust);
+}
+
+/* diary modal */
+.diary-modal-overlay {
+position:fixed; inset:0; background:rgba(12,11,13,0.94);
+z-index:200; display:none; align-items:flex-end;
+backdrop-filter:blur(6px);
+}
+.diary-modal-overlay.open { display:flex; }
+.diary-modal {
+width:100%; background:var(–surface); border-top:1px solid var(–border-bright);
+padding:24px 24px calc(24px + env(safe-area-inset-bottom));
+animation:slideUp 0.3s ease; max-height:92vh; overflow-y:auto;
+}
+.diary-photo-zone {
+width:100%; height:220px; background:var(–bg);
+border:1px solid var(–border); display:flex;
+align-items:center; justify-content:center;
+cursor:pointer; transition:border-color 0.2s; overflow:hidden;
+}
+.diary-photo-zone:hover { border-color:var(–mauve-dim); }
+
+/* diary detail */
+.diary-detail-overlay {
+position:fixed; inset:0; background:rgba(12,11,13,0.96);
+z-index:210; display:none; align-items:center; justify-content:center;
+backdrop-filter:blur(8px);
+}
+.diary-detail-overlay.open { display:flex; }
+.diary-detail {
+width:92vw; max-width:420px; background:var(–surface);
+border:1px solid var(–border-bright); position:relative;
+animation:lbZoomIn 0.25s ease;
+}
+
+/* ────────────────────────
+CYCLE PAGE
+──────────────────────── */
+.cycle-hero {
+padding:24px; text-align:center;
+border-bottom:1px solid var(–border);
+background:var(–surface);
+}
+.cycle-phase-badge {
+display:inline-block;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:10px; letter-spacing:4px; color:var(–mauve);
+border:1px solid rgba(201,170,195,0.2); padding:4px 16px;
+margin-bottom:10px; text-transform:lowercase;
+}
+.cycle-day-num {
+font-family:‘Cormorant Garamond’,serif;
+font-size:52px; color:var(–chrome); line-height:1;
+}
+.cycle-day-label {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:10px; letter-spacing:3px; color:var(–dust); margin-top:6px;
+}
+
+.cycle-settings-row {
+display:grid; grid-template-columns:1fr 1fr; gap:10px;
+}
+.cycle-setting-card {
+background:var(–surface); border:1px solid var(–border); padding:12px;
+}
+
+/* cycle map */
+.cycle-map {
+display:grid; grid-template-columns:repeat(7,1fr); gap:4px;
+}
+.cycle-cell {
+aspect-ratio:1; border-radius:50%;
+display:flex; align-items:center; justify-content:center;
+font-family:‘Cormorant Garamond’,serif; font-size:10px;
+color:var(–dust); background:var(–surface);
+border:1px solid var(–border); transition:all 0.2s;
+}
+.cycle-cell.period  { background:rgba(212,132,158,0.3); border-color:var(–rose); color:var(–rose); }
+.cycle-cell.fertile { background:rgba(160,200,160,0.15); border-color:rgba(160,200,160,0.4); color:rgba(160,200,160,0.7); }
+.cycle-cell.pms     { background:rgba(160,140,200,0.15); border-color:rgba(160,140,200,0.3); color:rgba(180,160,220,0.7); }
+.cycle-cell.today   { border-color:var(–mauve); color:var(–mauve); box-shadow:0 0 8px rgba(201,170,195,0.2); }
+
+.cycle-legend {
+display:flex; gap:14px; flex-wrap:wrap; margin-top:10px;
+}
+.cycle-legend-item {
+display:flex; align-items:center; gap:5px;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:9px; letter-spacing:1px; color:var(–dust);
+}
+.cl-dot {
+width:8px; height:8px; border-radius:50%; border:1px solid;
+}
+.cl-dot.period  { background:rgba(212,132,158,0.4); border-color:var(–rose); }
+.cl-dot.fertile { background:rgba(160,200,160,0.2); border-color:rgba(160,200,160,0.5); }
+.cl-dot.pms     { background:rgba(160,140,200,0.2); border-color:rgba(160,140,200,0.4); }
+.cl-dot.today   { background:var(–mauve-glow); border-color:var(–mauve); }
+
+/* symptoms */
+.symptom-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.sym-chip {
+padding:6px 12px;
+background:var(–surface); border:1px solid var(–border);
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:11px; letter-spacing:1px; color:var(–dust);
+cursor:pointer; transition:all 0.2s; border-radius:20px;
+}
+.sym-chip.active {
+border-color:var(–rose); color:var(–rose);
+background:rgba(212,132,158,0.08);
+box-shadow:0 0 8px rgba(212,132,158,0.15);
+}
+
+/* ────────────────────────
+TIMER PAGE
+──────────────────────── */
+.timer-hero {
+padding:24px; display:flex; flex-direction:column; align-items:center; gap:20px;
+}
+.timer-ring-wrap {
+position:relative; width:200px; height:200px;
+}
+.timer-svg { width:200px; height:200px; transform:rotate(-90deg); }
+.timer-track {
+fill:none; stroke:var(–surface2); stroke-width:6;
+}
+.timer-prog {
+fill:none; stroke:url(#timerGrad); stroke-width:6;
+stroke-linecap:round; transition:stroke-dashoffset 1s linear;
+}
+.timer-center {
+position:absolute; inset:0; display:flex; flex-direction:column;
+align-items:center; justify-content:center; gap:4px;
+}
+.timer-display {
+font-family:‘Cormorant Garamond’,serif;
+font-size:36px; color:var(–chrome); line-height:1;
+letter-spacing:2px;
+text-shadow:0 0 20px rgba(201,170,195,0.2);
+}
+.timer-label {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:9px; letter-spacing:3px; color:var(–dust);
+}
+/* ── MINDSET (me page) ── */
+.rm-inspire-wrap {
+margin-top:14px; padding-top:12px;
+border-top:1px solid var(–border);
+}
+.rm-inspire-label {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:9px; letter-spacing:3px; color:var(–dust);
+margin-bottom:8px;
+}
+.rm-inspire-text {
+width:100%; background:var(–bg); border:1px solid var(–border);
+color:var(–white); padding:10px 12px; outline:none; resize:none;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:12px; letter-spacing:1px; line-height:1.6;
+min-height:52px; transition:border-color 0.2s;
+}
+.rm-inspire-text:focus { border-color:var(–mauve-dim); }
+.rm-inspire-text::placeholder { color:var(–dust); }
+
+/* attraction */
+.attract-hint {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:9px; letter-spacing:2px; color:var(–dust);
+margin-bottom:12px; padding:8px 10px;
+border-left:2px solid var(–mauve-dim);
+background:var(–mauve-glow);
+}
+.attract-list { margin-bottom:10px; }
+.attract-item {
+display:flex; align-items:center; gap:10px;
+padding:10px 0; border-bottom:1px solid var(–border);
+animation:fadeRise 0.3s ease forwards;
+}
+.attract-item:last-child { border-bottom:none; }
+.attract-sym {
+font-size:11px; color:var(–mauve-dim); flex-shrink:0;
+text-shadow:0 0 6px rgba(201,170,195,0.3);
+}
+.attract-text {
+font-family:‘Cormorant Garamond’,serif;
+font-size:13px; color:var(–white); flex:1; line-height:1.4;
+}
+.attract-del {
+color:rgba(122,104,114,0.25); font-size:10px;
+background:none; border:none; cursor:pointer;
+transition:color 0.2s; padding:0 4px;
+}
+.attract-del:hover { color:rgba(255,110,180,0.4); }
+.attract-add-row {
+display:flex; gap:8px; align-items:center;
+}
+.attract-input {
+flex:1; background:var(–bg); border:1px solid var(–border);
+color:var(–white); padding:9px 12px; outline:none;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:12px; letter-spacing:1px; transition:border-color 0.2s;
+}
+.attract-input:focus { border-color:var(–mauve-dim); }
+.attract-input::placeholder { color:var(–dust); font-size:11px; }
+.attract-add-btn {
+background:transparent; border:1px solid var(–border-bright);
+color:var(–mauve); padding:9px 14px;
+font-size:12px; cursor:pointer; transition:all 0.2s;
+}
+.attract-add-btn:hover { background:var(–mauve-glow); border-color:var(–mauve); }
+
+/* gratitude */
+.gratitude-hint {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:9px; letter-spacing:2px; color:var(–dust);
+margin-bottom:12px;
+display:flex; align-items:center; gap:8px;
+}
+.gratitude-hint::before { content:‘♡’; color:rgba(212,132,158,0.4); }
+.gratitude-list { display:flex; flex-direction:column; gap:0; }
+.gratitude-item {
+display:flex; align-items:center; gap:12px;
+padding:10px 0; border-bottom:1px solid var(–border);
+}
+.gratitude-item:last-child { border-bottom:none; }
+.gratitude-num {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:10px; letter-spacing:2px; color:var(–mauve-dim);
+flex-shrink:0; min-width:20px;
+}
+.gratitude-input {
+flex:1; background:transparent; border:none;
+border-bottom:1px solid var(–border); color:var(–white);
+padding:4px 0; outline:none;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:13px; letter-spacing:1px; transition:border-color 0.2s;
+}
+.gratitude-input:focus { border-bottom-color:rgba(212,132,158,0.4); }
+.gratitude-input::placeholder { color:var(–dust); font-size:11px; }
+
+/* ── DIARY WEEKLY ── */
+.diary-weekly {
+padding:14px 16px 10px;
+border-bottom:1px solid var(–border);
+background:var(–surface);
+}
+.diary-week-row { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.diary-week-day { display:flex; flex-direction:column; align-items:center; gap:3px; }
+.diary-week-lbl {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:8px; letter-spacing:1px; color:var(–dust);
+}
+.diary-week-dot {
+width:30px; height:30px; border-radius:50%;
+background:var(–bg); border:1px solid var(–border);
+display:flex; align-items:center; justify-content:center;
+font-family:‘Cormorant Garamond’,serif; font-size:9px; color:var(–dust);
+transition:all 0.25s;
+}
+.diary-week-dot.has-post {
+border-color:var(–mauve-dim); background:var(–mauve-glow); color:var(–mauve);
+box-shadow:0 0 6px rgba(201,170,195,0.2);
+font-size:11px;
+}
+.diary-week-dot.is-today { border-color:var(–mauve); }
+.diary-week-dot.has-post.is-today { box-shadow:0 0 10px rgba(201,170,195,0.3); }
+.diary-week-num {
+font-family:‘Cormorant Garamond’,serif;
+font-size:8px; color:var(–dust); text-align:center;
+}
+.diary-week-num.is-today { color:var(–mauve); }
+
+/* ── TIMER PAGE ── */
+.timer-controls { display:flex; gap:12px; }
+.timer-btn {
+padding:10px 24px;
+background:transparent; border:1px solid var(–border-bright);
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:12px; letter-spacing:3px; color:var(–mauve);
+cursor:pointer; transition:all 0.25s;
+}
+.timer-btn:hover { background:var(–mauve-glow); border-color:var(–mauve); }
+.timer-btn.running {
+color:var(–neon-pink); border-color:rgba(255,110,180,0.4);
+text-shadow:0 0 8px var(–neon-pink);
+animation:neonPulse 1.8s ease-in-out infinite;
+}
+.timer-btn.timer-reset { color:var(–dust); border-color:var(–border); font-size:11px; }
+
+.timer-presets {
+display:flex; gap:6px; flex-wrap:wrap; justify-content:center;
+}
+.timer-preset {
+padding:5px 14px; background:var(–surface); border:1px solid var(–border);
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:10px; letter-spacing:2px; color:var(–dust);
+cursor:pointer; transition:all 0.2s;
+}
+.timer-preset:hover { border-color:var(–mauve-dim); color:var(–mauve); }
+.timer-preset.active { border-color:var(–mauve); color:var(–mauve); background:var(–mauve-glow); }
+
+/* ── STATS PAGE ── */
+.stats-tabs {
+display:flex; border-bottom:1px solid var(–border);
+}
+.stats-tab {
+flex:1; padding:12px 8px; text-align:center;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:12px; letter-spacing:3px; color:var(–dust);
+cursor:pointer; transition:all 0.2s;
+border-bottom:2px solid transparent; margin-bottom:-1px;
+}
+.stats-tab.active { color:var(–mauve); border-bottom-color:var(–mauve); }
+
+.stats-graph-wrap {
+padding:20px 24px 8px;
+border-bottom:1px solid var(–border);
+background:var(–surface);
+}
+#statsCanvas { width:100%; display:block; }
+
+.stats-summary-row {
+display:grid; grid-template-columns:repeat(3,1fr);
+border-bottom:1px solid var(–border);
+}
+.stats-sum-card {
+padding:14px 12px; text-align:center;
+border-right:1px solid var(–border);
+}
+.stats-sum-card:last-child { border-right:none; }
+.stats-sum-icon { font-size:16px; margin-bottom:4px; }
+.stats-sum-val {
+font-family:‘Cormorant Garamond’,serif;
+font-size:16px; color:var(–chrome); line-height:1;
+}
+.stats-sum-lbl {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:8px; letter-spacing:2px; color:var(–dust); margin-top:3px;
+}
+
+/* ────────────────────────
+FOOD PAGE
+──────────────────────── */
+.food-summary {
+padding:16px 24px; border-bottom:1px solid var(–border); background:var(–surface);
+}
+.food-kcal-row { display:flex; align-items:baseline; gap:6px; margin-bottom:10px; }
+.food-kcal-num { font-family:‘Cormorant Garamond’,serif; font-size:38px; color:var(–chrome); line-height:1; }
+.food-kcal-unit { font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:11px; letter-spacing:3px; color:var(–dust); }
+.food-kcal-goal { font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:10px; color:var(–dust); margin-left:auto; }
+.food-main-bar { height:2px; background:var(–surface2); margin-bottom:14px; position:relative; }
+.food-main-fill { height:2px; background:linear-gradient(90deg,var(–dust),var(–mauve),var(–neon-pink)); transition:width 0.6s ease; border-radius:1px; box-shadow:0 0 6px rgba(255,110,180,0.3); }
+.macro-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.macro-pill { background:var(–bg); border:1px solid var(–border); padding:10px 8px; text-align:center; }
+.macro-val { font-family:‘Cormorant Garamond’,serif; font-size:18px; color:var(–white); line-height:1; }
+.macro-val sup { font-size:9px; color:var(–mauve); }
+.macro-lbl { font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:8px; letter-spacing:2px; color:var(–dust); margin-top:3px; }
+.macro-bar { margin-top:6px; height:1px; background:var(–surface2); }
+.macro-fill { height:1px; transition:width 0.6s ease; }
+.macro-fill.carb { background:linear-gradient(90deg,var(–dust),#e0b0c8); }
+.macro-fill.fat  { background:linear-gradient(90deg,var(–dust),var(–rose)); }
+.macro-fill.prot { background:linear-gradient(90deg,var(–dust),var(–mauve)); }
+
+.add-meal-btn {
+display:flex; align-items:center; justify-content:center; gap:10px;
+margin:16px 24px 0; padding:12px;
+border:1px solid var(–border-bright); background:transparent; cursor:pointer; transition:all 0.25s;
+font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:12px; letter-spacing:3px; color:var(–mauve);
+}
+.add-meal-btn:hover { background:var(–mauve-glow); border-color:var(–mauve); }
+
+.meal-modal-overlay {
+position:fixed; inset:0; background:rgba(12,11,13,0.92); z-index:200;
+display:none; align-items:flex-end; backdrop-filter:blur(6px);
+}
+.meal-modal-overlay.open { display:flex; }
+.meal-modal {
+width:100%; background:var(–surface); border-top:1px solid var(–border-bright);
+padding:24px 24px calc(24px + env(safe-area-inset-bottom));
+animation:slideUp 0.3s ease; max-height:90vh; overflow-y:auto;
+}
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:none} }
+.modal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.modal-title { font-family:‘UnifrakturMaguntia’,cursive; font-size:20px; color:var(–chrome); text-shadow:0 0 12px rgba(201,170,195,0.2); }
+.modal-close { font-size:14px; color:var(–dust); cursor:pointer; padding:4px 8px; transition:color 0.2s; background:none; border:none; }
+.modal-close:hover { color:var(–mauve); }
+
+.meal-type-row { display:flex; gap:6px; margin-bottom:14px; }
+.meal-type-btn {
+flex:1; padding:7px 4px; background:var(–bg); border:1px solid var(–border);
+font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:9px; letter-spacing:2px; color:var(–dust);
+cursor:pointer; transition:all 0.2s; text-align:center;
+}
+.meal-type-btn.active { border-color:var(–mauve-dim); color:var(–mauve); background:var(–mauve-glow); }
+
+.meal-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.meal-form-full { grid-column:span 2; }
+.form-field { display:flex; flex-direction:column; gap:4px; }
+.form-label { font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:8px; letter-spacing:3px; color:var(–dust); }
+.form-input {
+background:var(–bg); border:1px solid var(–border); color:var(–white);
+padding:9px 10px; outline:none; font-family:‘Cormorant Garamond’,serif;
+font-size:13px; letter-spacing:1px; transition:border-color 0.2s; width:100%;
+}
+.form-input:focus { border-color:var(–mauve-dim); }
+.form-input::placeholder { color:var(–dust); font-size:12px; }
+
+.meal-photo-btn {
+display:flex; align-items:center; gap:8px; padding:9px 10px;
+background:var(–bg); border:1px solid var(–border); color:var(–dust);
+cursor:pointer; transition:all 0.2s; font-family:‘Cormorant Garamond’,serif;
+font-style:italic; font-size:11px; letter-spacing:2px; width:100%;
+}
+.meal-photo-btn:hover { border-color:var(–mauve-dim); color:var(–mauve); }
+.meal-photo-preview { width:100%; height:80px; object-fit:cover; filter:grayscale(30%) contrast(1.05); display:none; margin-top:6px; border:1px solid var(–border); }
+.meal-photo-preview.visible { display:block; }
+
+.form-submit-btn {
+width:100%; margin-top:14px; padding:13px; background:transparent;
+border:1px solid var(–border-bright); font-family:‘Cormorant Garamond’,serif;
+font-style:italic; font-size:12px; letter-spacing:3px; color:var(–mauve);
+cursor:pointer; transition:all 0.25s;
+}
+.form-submit-btn:hover { background:var(–mauve-glow); border-color:var(–mauve); }
+
+.meal-list { padding:0 24px; }
+.meal-card {
+background:var(–surface); border:1px solid var(–border);
+margin-top:10px; overflow:hidden; transition:border-color 0.25s;
+animation:fadeRise 0.3s ease forwards;
+}
+.meal-card:hover { border-color:var(–border-bright); }
+.meal-card-top { display:flex; align-items:flex-start; gap:12px; padding:14px; }
+.meal-thumb { width:52px; height:52px; flex-shrink:0; object-fit:cover; filter:grayscale(30%) contrast(1.05); border:1px solid var(–border); display:none; }
+.meal-thumb.visible { display:block; }
+.meal-thumb-placeholder {
+width:52px; height:52px; flex-shrink:0; background:var(–bg);
+border:1px solid var(–border); display:flex; align-items:center; justify-content:center;
+font-size:20px; color:var(–dust);
+}
+.meal-info { flex:1; }
+.meal-name-row { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.meal-name { font-family:‘Cormorant Garamond’,serif; font-size:15px; color:var(–white); line-height:1.2; }
+.meal-kcal-badge { font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:11px; color:var(–mauve); white-space:nowrap; border:1px solid rgba(201,170,195,0.15); padding:1px 7px; }
+.meal-type-label { font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:8px; letter-spacing:3px; color:var(–dust); margin-top:3px; }
+.meal-macros-row { display:flex; gap:10px; margin-top:7px; }
+.meal-macro { font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:9px; color:var(–dust); letter-spacing:1px; }
+.meal-macro span { color:var(–mauve-dim); }
+.meal-del-btn { color:rgba(122,104,114,0.3); font-size:10px; background:none; border:none; cursor:pointer; padding:0 0 0 6px; transition:color 0.2s; flex-shrink:0; align-self:flex-start; }
+.meal-del-btn:hover { color:rgba(255,110,180,0.4); }
+
+.food-pdf-btn {
+display:flex; align-items:center; justify-content:center; gap:10px;
+margin:16px 24px 0; padding:13px;
+border:1px solid var(–border-bright); background:var(–surface); cursor:pointer; transition:all 0.25s;
+font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:12px; letter-spacing:3px; color:var(–mauve);
+}
+.food-pdf-btn:hover { background:var(–mauve-glow); border-color:var(–mauve); }
+
+.food-empty { text-align:center; padding:36px 24px; font-family:‘Cormorant Garamond’,serif; font-style:italic; font-size:13px; letter-spacing:3px; color:var(–dust); }
+.food-empty-cross { font-size:28px; color:var(–mauve-dim); display:block; margin-bottom:10px; }
+
+/* ── LIGHTBOX ── */
+.lightbox {
+position:fixed; inset:0; background:rgba(12,11,13,0.96);
+z-index:300; display:none; align-items:center; justify-content:center;
+backdrop-filter:blur(10px); cursor:zoom-out;
+}
+.lightbox.open { display:flex; animation:lbFadeIn 0.25s ease; }
+@keyframes lbFadeIn { from{opacity:0} to{opacity:1} }
+.lightbox img {
+max-width:92vw; max-height:80vh; object-fit:contain;
+filter:grayscale(20%) contrast(1.05);
+border:1px solid var(–border-bright);
+animation:lbZoomIn 0.25s ease;
+}
+@keyframes lbZoomIn { from{transform:scale(0.92)} to{transform:scale(1)} }
+.lightbox-close {
+position:absolute; top:20px; right:20px;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:11px; letter-spacing:3px; color:var(–mauve-dim);
+cursor:pointer; padding:6px 12px;
+border:1px solid var(–border); background:var(–surface);
+transition:all 0.2s;
+}
+.lightbox-close:hover { color:var(–mauve); border-color:var(–mauve-dim); }
+.lightbox-caption {
+position:absolute; bottom:32px; left:0; right:0; text-align:center;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:11px; letter-spacing:3px; color:var(–mauve-dim);
+}
+
+/* ────────────────────────
+MOOD TRACKER ENHANCED
+──────────────────────── */
+.mood-note-wrap {
+margin-top:12px; position:relative;
+}
+.mood-note {
+width:100%; background:var(–bg); border:1px solid var(–border);
+color:var(–white); padding:10px 12px; outline:none; resize:none;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:12px; letter-spacing:1px; line-height:1.6;
+transition:border-color 0.2s; min-height:56px;
+}
+.mood-note:focus { border-color:var(–mauve-dim); }
+.mood-note::placeholder { color:var(–dust); }
+.mood-note-save {
+position:absolute; bottom:8px; right:8px;
+background:transparent; border:none;
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:9px; letter-spacing:2px; color:var(–mauve-dim);
+cursor:pointer; transition:color 0.2s; padding:2px 6px;
+}
+.mood-note-save:hover { color:var(–mauve); }
+
+/* mood history mini strip */
+.mood-history-strip {
+margin-top:14px; padding-top:12px;
+border-top:1px solid var(–border);
+}
+.mood-history-label {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:8px; letter-spacing:3px; color:var(–dust);
+margin-bottom:8px; display:flex; align-items:center; gap:6px;
+}
+.mood-history-label::before { content:’—’; color:var(–mauve-dim); }
+.mood-dots {
+display:flex; gap:6px; align-items:flex-end;
+}
+.mood-dot-col {
+display:flex; flex-direction:column; align-items:center; gap:3px; flex:1;
+}
+.mood-dot {
+width:28px; height:28px; border-radius:50%;
+background:var(–surface2); border:1px solid var(–border);
+display:flex; align-items:center; justify-content:center;
+font-size:13px; transition:all 0.3s;
+position:relative;
+}
+.mood-dot.today {
+border-color:var(–mauve-dim);
+box-shadow:0 0 8px rgba(201,170,195,0.15);
+}
+.mood-dot-date {
+font-family:‘Cormorant Garamond’,serif; font-size:7px;
+letter-spacing:1px; color:var(–dust);
+}
+
+/* sleep & energy quick-log */
+.quick-log-row {
+display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px;
+}
+.quick-log-card {
+background:var(–surface); border:1px solid var(–border); padding:12px;
+}
+.ql-label {
+font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:8px; letter-spacing:3px; color:var(–dust);
+margin-bottom:8px; display:flex; align-items:center; gap:6px;
+}
+.ql-label::before { content:‘◇’; color:var(–mauve-dim); font-size:8px; }
+.ql-input {
+background:var(–bg); border:1px solid var(–border);
+color:var(–white); padding:7px 10px; outline:none; width:100%;
+font-family:‘Cormorant Garamond’,serif; font-size:14px;
+letter-spacing:1px; transition:border-color 0.2s;
+}
+.ql-input:focus { border-color:var(–mauve-dim); }
+.ql-input::placeholder { color:var(–dust); font-size:12px; }
+
+/* energy stars */
+.energy-stars {
+display:flex; gap:4px; margin-top:4px;
+}
+.e-star {
+font-size:14px; cursor:pointer; opacity:0.25; transition:all 0.15s;
+filter:grayscale(1);
+}
+.e-star.lit { opacity:1; filter:grayscale(0); }
+.e-star:hover { opacity:0.7; }
+
+/* ────────────────────────
+ME PAGE
+──────────────────────── */
+
+/* profile hero */
+.me-hero {
+position:relative; padding:28px 24px 24px;
+border-bottom:1px solid var(–border);
+display:flex; align-items:center; gap:20px;
+overflow:hidden;
+}
+.me-hero::before {
+content:‘✦ † ✦ † ✦ † ✦ † ✦ † ✦ † ✦ † ✦’;
+position:absolute; bottom:0; left:0; right:0;
+font-size:6px; letter-spacing:5px; color:rgba(201,170,195,0.1);
+text-align:center; padding-bottom:4px;
+white-space:nowrap; overflow:hidden;
+}
+
+.avatar-wrap {
+position:relative; flex-shrink:0; cursor:pointer;
+}
+.avatar-ring {
+width:76px; height:76px; border-radius:50%;
+border:1px solid var(–border-bright);
+display:flex; align-items:center; justify-content:center;
+position:relative; overflow:hidden;
+background:var(–surface);
+transition:border-color 0.3s;
+}
+.avatar-ring:hover { border-color:var(–mauve); }
+.avatar-ring img {
+width:100%; height:100%; object-fit:cover;
+filter:grayscale(30%) contrast(1.05);
+display:none;
+}
+.avatar-ring img.visible { display:block; }
+.avatar-placeholder {
+font-size:24px; color:var(–dust); transition:opacity 0.3s;
+}
+.avatar-placeholder.hidden { opacity:0; position:absolute; }
+/* spinning ornament ring */
+.avatar-ring::after {
+content:’· ✦ · ✦ · ✦ · ✦’;
+position:absolute; inset:-2px; border-radius:50%;
+font-size:5px; letter-spacing:1px; color:rgba(201,170,195,0.2);
+display:flex; align-items:center; justify-content:center;
+animation:spinRing 12s linear infinite;
+pointer-events:none;
+}
+@keyframes spinRing { to { transform:rotate(360deg); } }
+
+.avatar-edit-hint {
+position:absolute; bottom:-2px; right:-2px;
+background:var(–surface2); border:1px solid var(–border-bright);
+border-radius:50%; width:20px; height:20px;
+font-size:9px; display:flex; align-items:center; justify-content:center;
+color:var(–mauve);
+}
+
+.me-info { flex:1; }
+.me-name-input {
+background:transparent; border:none; border-bottom:1px solid var(–border);
+color:var(–chrome); font-family:‘UnifrakturMaguntia’, cursive;
+font-size:22px; width:100%; outline:none; padding-bottom:3px;
+letter-spacing:1px; transition:border-color 0.2s;
+}
+.me-name-input:focus { border-color:var(–mauve-dim); }
+.me-name-input::placeholder { color:var(–dust); font-size:18px; }
+.me-tagline {
+font-family:‘Cormorant Garamond’, serif; font-style:italic;
+font-size:10px; letter-spacing:3px; color:var(–dust);
+margin-top:6px;
+}
+.me-streak-row {
+display:flex; align-items:center; gap:8px; margin-top:8px;
+}
+.me-badge {
+font-family:‘Cormorant Garamond’, serif; font-style:italic;
+font-size:9px; letter-spacing:2px; color:var(–rose);
+border:1px solid rgba(212,132,158,0.2); padding:2px 8px;
+background:rgba(212,132,158,0.04);
+}
+
+/* goals section */
+.goals-grid {
+display:grid; grid-template-columns:1fr 1fr; gap:10px;
+}
+.goal-card {
+background:var(–surface); border:1px solid var(–border);
+padding:14px 12px; position:relative; overflow:hidden;
+transition:border-color 0.25s;
+}
+.goal-card:hover { border-color:var(–border-bright); }
+.goal-card::after {
+content:’’; position:absolute; top:0; left:0; right:0; height:1px;
+background:linear-gradient(90deg,transparent,var(–mauve-dim),transparent);
+}
+.goal-icon { font-size:16px; margin-bottom:6px; }
+.goal-label {
+font-family:‘Cormorant Garamond’, serif; font-style:italic;
+font-size:8px; letter-spacing:3px; color:var(–dust);
+text-transform:lowercase; margin-bottom:6px;
+}
+.goal-input {
+background:transparent; border:none; border-bottom:1px solid var(–border);
+color:var(–white); font-family:‘Cormorant Garamond’, serif;
+font-size:14px; width:100%; outline:none; padding-bottom:2px;
+transition:border-color 0.2s; letter-spacing:1px;
+}
+.goal-input:focus { border-color:var(–mauve-dim); }
+.goal-input::placeholder { color:var(–dust); font-size:12px; }
+
+/* role models */
+.rolemodel-grid {
+display:grid; grid-template-columns:1fr 1fr; gap:10px;
+}
+.rolemodel-slot {
+position:relative; aspect-ratio:3/4;
+background:var(–surface); border:1px solid var(–border);
+overflow:hidden; cursor:pointer; transition:border-color 0.3s;
+}
+.rolemodel-slot:hover { border-color:var(–border-bright); }
+
+.rolemodel-slot img {
+width:100%; height:100%; object-fit:cover;
+filter:grayscale(35%) contrast(1.1) brightness(0.8);
+display:none; transition:filter 0.3s;
+}
+.rolemodel-slot img.visible { display:block; }
+.rolemodel-slot:hover img.visible { filter:grayscale(15%) contrast(1.05) brightness(0.9); }
+
+.rm-placeholder {
+position:absolute; inset:0;
+display:flex; flex-direction:column;
+align-items:center; justify-content:center; gap:6px;
+transition:opacity 0.3s;
+}
+.rm-placeholder.hidden { opacity:0; pointer-events:none; }
+.rm-cross { font-size:20px; color:var(–mauve-dim); }
+.rm-hint {
+font-family:‘Cormorant Garamond’, serif; font-style:italic;
+font-size:9px; letter-spacing:2px; color:var(–dust);
+}
+
+/* decorative corner frames on rolemodel slots */
+.rolemodel-slot::before {
+content:‘✦’; position:absolute; top:6px; left:6px;
+font-size:7px; color:rgba(201,170,195,0.3); z-index:2; pointer-events:none;
+}
+.rolemodel-slot::after {
+content:‘✦’; position:absolute; bottom:6px; right:6px;
+font-size:7px; color:rgba(201,170,195,0.3); z-index:2; pointer-events:none;
+}
+
+/* caption overlay on rolemodel */
+.rm-caption-wrap {
+position:absolute; bottom:0; left:0; right:0; z-index:10;
+padding:20px 8px 8px;
+background:linear-gradient(transparent, rgba(12,11,13,0.85));
+}
+.rm-caption-input {
+background:transparent; border:none; border-bottom:1px solid rgba(201,170,195,0.2);
+color:var(–mauve); font-family:‘Cormorant Garamond’, serif; font-style:italic;
+font-size:9px; letter-spacing:2px; width:100%; text-align:center;
+outline:none; padding-bottom:2px;
+transition: border-color 0.3s, text-shadow 0.3s;
+cursor:text;
+}
+.rm-caption-input::placeholder { color:rgba(201,170,195,0.3); }
+.rm-caption-input:focus {
+border-bottom-color: var(–neon-pink);
+color: var(–neon-pink);
+text-shadow: 0 0 6px var(–neon-pink), 0 0 14px rgba(255,110,180,0.4);
+}
+
+/* ── NEON FOCUS — 全テキスト入力共通 ── */
+.neon-input:focus,
+textarea.neon-focus:focus,
+.attract-input:focus,
+.rm-inspire-text:focus,
+.gratitude-input:focus,
+.affirmation-textarea:focus,
+.mood-note:focus {
+border-color: rgba(255,110,180,0.5) !important;
+box-shadow: 0 0 0 1px rgba(255,110,180,0.15), 0 0 12px rgba(255,110,180,0.08);
+outline: none;
+}
+/* textarea系は個別にtext-shadowなし */
+.attract-input:focus { color: var(–white); }
+
+/* affirmation */
+.affirmation-block {
+margin:0 24px 0;
+border:1px solid var(–border);
+background:var(–surface);
+padding:18px;
+position:relative; overflow:hidden;
+}
+.affirmation-block::before {
+content:’’; position:absolute; left:0; top:0; bottom:0; width:2px;
+background:linear-gradient(180deg,transparent,var(–neon-pink),transparent);
+opacity:0.4;
+}
+.affirmation-label {
+font-family:‘Cormorant Garamond’, serif; font-style:italic;
+font-size:8px; letter-spacing:4px; color:var(–dust);
+text-transform:lowercase; margin-bottom:10px;
+display:flex; align-items:center; gap:8px;
+}
+.affirmation-label::before { content:’†’; color:var(–mauve-dim); }
+.affirmation-textarea {
+background:transparent; border:none;
+color:var(–white); font-family:‘Cormorant Garamond’, serif; font-style:italic;
+font-size:13px; letter-spacing:1px; line-height:1.7;
+width:100%; resize:none; outline:none; min-height:60px;
+}
+.affirmation-textarea::placeholder { color:var(–dust); }
+
+/* save btn */
+.save-profile-btn {
+display:flex; align-items:center; justify-content:center; gap:10px;
+margin:16px 24px 0;
+padding:13px;
+border:1px solid var(–border-bright); background:var(–surface);
+cursor:pointer; transition:all 0.25s;
+font-family:‘Cormorant Garamond’, serif; font-style:italic;
+font-size:12px; letter-spacing:3px; color:var(–mauve);
+}
+.save-profile-btn:hover { background:var(–mauve-glow); border-color:var(–mauve); box-shadow:0 0 20px rgba(201,170,195,0.07); }
+.save-profile-btn.saved {
+color:var(–neon-pink);
+border-color:rgba(255,110,180,0.3);
+text-shadow:0 0 8px var(–neon-pink);
+}
+
+/* ── TOAST ── */
+.toast {
+position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px);
+background:var(–surface2); border:1px solid var(–border-bright);
+padding:8px 20px; font-family:‘Cormorant Garamond’,serif; font-style:italic;
+font-size:11px; letter-spacing:2px; color:var(–mauve);
+opacity:0; transition:all 0.3s; pointer-events:none; white-space:nowrap; z-index:1000;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ── ENTRANCE ── */
+header,.photo-section,.quote-block,.section,.wing-divider,.page-header,.task-input-row,.task-categories,.tasks-list,.log-section,.pdf-btn { opacity:0; animation:fadeRise 0.5s ease forwards; }
+.photo-section{animation-delay:.08s} .quote-block{animation-delay:.14s}
+.section:nth-child(1){animation-delay:.2s} .section:nth-child(2){animation-delay:.26s}
+.wing-divider{animation-delay:.3s} .section:nth-child(4){animation-delay:.34s}
+.page-header{animation-delay:.05s} .task-categories{animation-delay:.1s} .tasks-list{animation-delay:.15s}
+.log-section{animation-delay:.08s} .pdf-btn{animation-delay:.14s}
+@keyframes fadeRise { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+</style>
+
+</head>
+<body>
+
+<!-- ══ HEADER (always visible) ══ -->
+
+<header>
+  <div class="header-inner">
+    <div class="logo-block">
+      <span class="logo-cross">✮⋆₊˚ 𝜗𝜚 ˚₊⋆✮</span>
+      <div class="logo-main">journal</div>
+      <div class="logo-sub">wellness · beauty · self</div>
+    </div>
+    <div class="header-right">
+      <div class="date-pill" id="dateDisplay">fri · apr 24 · 2026</div>
+      <div class="streak-pill">🔥 7 days</div>
+      <div class="weather-pill" id="weatherPill" onclick="fetchWeather()" title="タップで更新">
+        <span id="weatherIcon">☁️</span>
+        <span id="weatherTemp">—°</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════
+     PAGE: HOME
+══════════════════════════ -->
+
+<div class="page active" id="page-home">
+
+  <!-- photo banner -->
+
+  <div class="photo-section" id="photoSection" onclick="document.getElementById('fileInput').click()">
+    <div class="photo-bg" id="photoBg">
+      <img id="userPhoto" alt="">
+      <div class="upload-placeholder" id="uploadPlaceholder">
+        <div class="upload-cross">✞</div>
+        <div class="upload-text">tap to add your photo</div>
+        <div class="upload-hint">· grayscale filter applied ·</div>
+      </div>
+    </div>
+    <div class="photo-frame"></div>
+    <span class="corner tl">✦</span><span class="corner tr">✦</span>
+    <span class="corner bl">✦</span><span class="corner br">✦</span>
+    <div class="wings">𓆩 𓂀 𓆪</div>
+    <div class="photo-overlay-text"><div class="photo-overlay-main">† my world †</div></div>
+  </div>
+  <input type="file" id="fileInput" accept="image/*">
+
+  <!-- quote -->
+
+  <div class="quote-block">
+    <span class="quote-ornament">"</span>
+    <div class="quote-line1">go at your own pace —</div>
+    <div class="quote-line2">that alone is enough.</div>
+    <div class="quote-author">daily reminder</div>
+  </div>
+
+  <!-- mood enhanced -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-cross">˚☠︎︎˚</span>
+      <span class="section-label">mood · 今日の気分</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="mood-row">
+      <div class="mood-tile" onclick="selectMood(this,'😶','flat')"><span class="em">😶</span><span class="lb">flat</span></div>
+      <div class="mood-tile" onclick="selectMood(this,'🌧','low')"><span class="em">🌧</span><span class="lb">low</span></div>
+      <div class="mood-tile sel" onclick="selectMood(this,'🌤','okay')"><span class="em">🌤</span><span class="lb">okay</span></div>
+      <div class="mood-tile" onclick="selectMood(this,'☀️','good')"><span class="em">☀️</span><span class="lb">good</span></div>
+      <div class="mood-tile" onclick="selectMood(this,'🌟','best')"><span class="em">🌟</span><span class="lb">best</span></div>
+    </div>
+
+```
+<!-- mood note -->
+<div class="mood-note-wrap">
+  <textarea class="mood-note" id="moodNote" placeholder="今どんな気持ち？メモを残しておこう…" rows="2"></textarea>
+  <button class="mood-note-save" onclick="saveMoodNote()">save ✦</button>
+</div>
+
+<!-- quick log: sleep + energy -->
+<div class="quick-log-row">
+  <div class="quick-log-card">
+    <div class="ql-label">sleep · 睡眠時間</div>
+    <input class="ql-input" id="sleepInput" type="number" placeholder="7.5" min="0" max="24" step="0.5">
+  </div>
+  <div class="quick-log-card">
+    <div class="ql-label">energy · 今日の体調</div>
+    <div class="energy-stars" id="energyStars">
+      <span class="e-star" onclick="setEnergy(1)">⚡</span>
+      <span class="e-star" onclick="setEnergy(2)">⚡</span>
+      <span class="e-star" onclick="setEnergy(3)">⚡</span>
+      <span class="e-star" onclick="setEnergy(4)">⚡</span>
+      <span class="e-star" onclick="setEnergy(5)">⚡</span>
+    </div>
+  </div>
+</div>
+
+<!-- 7-day mood history -->
+<div class="mood-history-strip">
+  <div class="mood-history-label">past 7 days</div>
+  <div class="mood-dots" id="moodDots"></div>
+</div>
+```
+
+  </div>
+
+  <!-- metrics -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-cross">✮⋆₊</span>
+      <span class="section-label">today · 今日のログ</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-top"><span class="metric-icon">🍽️</span><span class="metric-tag">calories</span></div>
+        <div class="metric-val" id="homeKcal">0<sup>kcal</sup></div>
+        <div class="metric-desc">目標 1,500 kcal</div>
+        <div class="metric-bar"><div class="metric-fill" style="width:0%"></div></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-top"><span class="metric-icon">🕊️</span><span class="metric-tag">sleep</span></div>
+        <div class="metric-val">—<sup>h</sup></div>
+        <div class="metric-desc">昨夜の睡眠</div>
+        <div class="metric-bar"><div class="metric-fill" style="width:0%"></div></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-top"><span class="metric-icon">✅</span><span class="metric-tag">tasks</span></div>
+        <div class="metric-val" id="homeTaskCount">0<sup>/ 0</sup></div>
+        <div class="metric-desc">今日のタスク</div>
+        <div class="metric-bar"><div class="metric-fill" id="homeTaskBar" style="width:0%"></div></div>
+      </div>
+      <div class="metric-card" style="grid-column:span 2;">
+        <div class="metric-top"><span class="metric-icon">💧</span><span class="metric-tag">water</span></div>
+        <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:8px;">
+          <div class="metric-val"><span id="waterMl">0</span><sup>ml</sup></div>
+          <div class="metric-desc" style="margin-top:0;">/ 2,000ml 目標</div>
+        </div>
+        <div class="metric-bar" style="margin-bottom:10px;"><div class="metric-fill" id="waterBar" style="width:0%"></div></div>
+        <div style="display:flex;gap:8px;">
+          <button class="water-btn" onclick="addWater(250)">＋ 250ml</button>
+          <button class="water-btn" onclick="addWater(500)">＋ 500ml</button>
+          <button class="water-btn water-btn-sm" onclick="addWater(-250)" id="waterUndo">↩</button>
+        </div>
+        <div style="display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;" id="waterDots"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wing-divider">˖ִ ࣪₊ ⊹˚☠︎︎ ✮⋆₊˚𝜗𝜚⋆₊˚ ☠︎︎⊹˚₊ ࣪˖ִ</div>
+
+  <!-- time progress widget -->
+
+  <div class="section" id="timeProgressSection">
+    <div class="section-header">
+      <span class="section-cross">𝜗𝜚</span>
+      <span class="section-label">time · 時間の経過</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="time-grid" id="timeGrid"></div>
+  </div>
+  <!-- tasks widget (home) -->
+  <div class="section" id="homeTaskWidget">
+    <div class="section-header" onclick="goPageFromMore('tasks')" style="cursor:pointer;">
+      <span class="section-cross">⋆₊˚</span>
+      <span class="section-label">tasks · タスク</span>
+      <div class="section-line"></div>
+      <span style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:9px;letter-spacing:2px;color:var(--mauve-dim);margin-left:8px;white-space:nowrap;">→ 編集</span>
+    </div>
+    <div id="homeTaskPreview" style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12px;letter-spacing:1px;color:var(--dust);padding:6px 0;">
+      タスクがまだありません ✦
+    </div>
+  </div>
+
+  <div class="section" id="routineSection">
+    <div class="section-header">
+      <span class="section-cross">｡:*:♡</span>
+      <span class="section-label">routine · ルーティン</span>
+      <div class="section-line"></div>
+      <button class="routine-edit-btn" id="routineEditBtn" onclick="toggleRoutineEdit()">編集</button>
+    </div>
+    <div id="routineList"></div>
+    <!-- add form (hidden by default) -->
+    <div class="routine-add-row" id="routineAddRow" style="display:none;">
+      <input class="routine-add-input" id="routineAddInput" placeholder="新しいルーティンを入力…" maxlength="30">
+      <select class="routine-add-select" id="routineAddMeta">
+        <option value="morning · beauty ritual">🌅 morning · beauty</option>
+        <option value="morning · health">💊 morning · health</option>
+        <option value="style · fashion">👗 style</option>
+        <option value="study · focus">📚 study</option>
+        <option value="body · wellness">🏃 body</option>
+        <option value="night · beauty ritual">🌙 night · beauty</option>
+        <option value="other">✦ other</option>
+      </select>
+      <button class="routine-add-submit" onclick="addRoutineItem()">✦</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- ══════════════════════════
+     PAGE: TASKS
+══════════════════════════ -->
+
+<div class="page" id="page-tasks">
+  <div class="page-header">
+    <div class="page-title">† tasks</div>
+    <button class="add-task-btn" onclick="toggleAddTask()">+ add</button>
+  </div>
+  <div class="task-input-row" id="taskInputRow">
+    <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
+      <input class="task-input" id="taskInput" placeholder="new task…" maxlength="60">
+      <div style="display:flex;gap:6px;">
+        <select class="task-cat-select" id="taskCatSelect">
+          <option value="study">📚 study</option>
+          <option value="health">💊 health</option>
+          <option value="beauty">💄 beauty</option>
+          <option value="style">👗 style</option>
+          <option value="other" selected>✦ other</option>
+        </select>
+        <button class="task-submit" onclick="addTask()" style="flex-shrink:0;">✦</button>
+      </div>
+    </div>
+  </div>
+  <div class="task-categories">
+    <div class="cat-pill active" onclick="filterCat(this,'all')">all</div>
+    <div class="cat-pill" onclick="filterCat(this,'study')">study</div>
+    <div class="cat-pill" onclick="filterCat(this,'health')">health</div>
+    <div class="cat-pill" onclick="filterCat(this,'beauty')">beauty</div>
+    <div class="cat-pill" onclick="filterCat(this,'style')">style</div>
+    <div class="cat-pill" onclick="filterCat(this,'other')">other</div>
+  </div>
+  <div class="tasks-list" id="tasksList"></div>
+  <div class="spacer"></div>
+</div>
+
+<!-- ══════════════════════════
+     PAGE: FOOD
+══════════════════════════ -->
+
+<div class="page" id="page-food">
+
+  <!-- daily summary -->
+
+  <div class="food-summary">
+    <div class="food-kcal-row">
+      <div class="food-kcal-num" id="foodTotalKcal">0</div>
+      <div class="food-kcal-unit">kcal today</div>
+      <div class="food-kcal-goal" id="foodGoalLabel">/ 1,500 goal</div>
+    </div>
+    <div class="food-main-bar">
+      <div class="food-main-fill" id="foodMainBar" style="width:0%"></div>
+    </div>
+    <div class="macro-row">
+      <div class="macro-pill">
+        <div class="macro-val" id="macroCarb">0<sup>g</sup></div>
+        <div class="macro-lbl">carbs</div>
+        <div class="macro-bar"><div class="macro-fill carb" id="macroBarCarb" style="width:0%"></div></div>
+      </div>
+      <div class="macro-pill">
+        <div class="macro-val" id="macroFat">0<sup>g</sup></div>
+        <div class="macro-lbl">fat</div>
+        <div class="macro-bar"><div class="macro-fill fat" id="macroBarFat" style="width:0%"></div></div>
+      </div>
+      <div class="macro-pill">
+        <div class="macro-val" id="macroProt">0<sup>g</sup></div>
+        <div class="macro-lbl">protein</div>
+        <div class="macro-bar"><div class="macro-fill prot" id="macroBarProt" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- add button -->
+
+  <button class="add-meal-btn" onclick="openMealModal()">
+    <span>✦</span><span>add meal / snack</span><span>✦</span>
+  </button>
+
+  <!-- meal list -->
+
+  <div class="meal-list" id="mealList"></div>
+
+  <!-- pdf export -->
+
+  <div class="food-pdf-btn" onclick="exportFoodPDF()">
+    <span>✦</span><span>export food log as PDF</span><span>✦</span>
+  </div>
+
+  <div class="spacer"></div>
+</div>
+
+<!-- meal input modal -->
+
+<div class="meal-modal-overlay" id="mealModalOverlay" onclick="closeMealModalOutside(event)">
+  <div class="meal-modal">
+    <div class="modal-header">
+      <div class="modal-title">† add meal</div>
+      <button class="modal-close" onclick="closeMealModal()">✕ close</button>
+    </div>
+
+```
+<!-- meal type -->
+<div class="meal-type-row">
+  <div class="meal-type-btn active" onclick="selectMealType(this,'朝食')">朝食</div>
+  <div class="meal-type-btn" onclick="selectMealType(this,'昼食')">昼食</div>
+  <div class="meal-type-btn" onclick="selectMealType(this,'夕食')">夕食</div>
+  <div class="meal-type-btn" onclick="selectMealType(this,'間食')">間食</div>
+</div>
+
+<div class="meal-form-grid">
+  <!-- menu name (full width) -->
+  <div class="form-field meal-form-full">
+    <div class="form-label">menu · メニュー名</div>
+    <input class="form-input" id="formMenuName" placeholder="e.g. サラダチキン、ごはん…" maxlength="40">
+  </div>
+  <!-- kcal -->
+  <div class="form-field">
+    <div class="form-label">calories · kcal</div>
+    <input class="form-input" id="formKcal" type="number" placeholder="0" min="0" max="9999">
+  </div>
+  <!-- carbs -->
+  <div class="form-field">
+    <div class="form-label">carbs · 糖質 (g)</div>
+    <input class="form-input" id="formCarb" type="number" placeholder="0" min="0" max="999">
+  </div>
+  <!-- fat -->
+  <div class="form-field">
+    <div class="form-label">fat · 脂質 (g)</div>
+    <input class="form-input" id="formFat" type="number" placeholder="0" min="0" max="999">
+  </div>
+  <!-- protein -->
+  <div class="form-field">
+    <div class="form-label">protein · タンパク質 (g)</div>
+    <input class="form-input" id="formProt" type="number" placeholder="0" min="0" max="999">
+  </div>
+</div>
+
+<!-- photo upload -->
+<div class="form-field">
+  <div class="form-label">photo · 写真（任意）</div>
+  <button class="meal-photo-btn" onclick="document.getElementById('mealPhotoInput').click()" type="button">
+    <span>✞</span><span>tap to add food photo</span>
+  </button>
+  <img class="meal-photo-preview" id="mealPhotoPreview" alt="">
+  <input type="file" id="mealPhotoInput" accept="image/*" style="display:none">
+</div>
+
+<button class="form-submit-btn" onclick="submitMeal()">
+  ✦ &nbsp; save meal &nbsp; ✦
+</button>
+```
+
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     PAGE: STATS
+══════════════════════════ -->
+
+<div class="page" id="page-stats">
+  <div class="page-header"><div class="page-title">† stats</div></div>
+
+  <!-- tab switcher -->
+
+  <div class="stats-tabs">
+    <div class="stats-tab active" onclick="switchStatsTab(this,'mood')">気分</div>
+    <div class="stats-tab" onclick="switchStatsTab(this,'kcal')">カロリー</div>
+    <div class="stats-tab" onclick="switchStatsTab(this,'sleep')">睡眠</div>
+  </div>
+
+  <!-- graph area -->
+
+  <div class="stats-graph-wrap">
+    <canvas id="statsCanvas" width="340" height="180"></canvas>
+  </div>
+
+  <!-- weekly summary cards -->
+
+  <div class="stats-summary-row">
+    <div class="stats-sum-card">
+      <div class="stats-sum-icon">🌟</div>
+      <div class="stats-sum-val" id="statsBestMood">best</div>
+      <div class="stats-sum-lbl">top mood</div>
+    </div>
+    <div class="stats-sum-card">
+      <div class="stats-sum-icon">🍽️</div>
+      <div class="stats-sum-val" id="statsAvgKcal">—</div>
+      <div class="stats-sum-lbl">avg kcal</div>
+    </div>
+    <div class="stats-sum-card">
+      <div class="stats-sum-icon">💤</div>
+      <div class="stats-sum-val" id="statsAvgSleep">—</div>
+      <div class="stats-sum-lbl">avg sleep</div>
+    </div>
+  </div>
+
+  <!-- log table -->
+
+  <div class="log-section">
+    <div class="log-title">weekly log</div>
+    <div id="statsLogList"></div>
+  </div>
+
+  <!-- PDF export -->
+
+  <div class="pdf-btn" onclick="exportStatsPDF()">
+    <span class="pdf-icon">✦</span>
+    <span>export stats as PDF</span>
+    <span class="pdf-icon">✦</span>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- ══════════════════════════
+     PAGE: ME
+══════════════════════════ -->
+
+<div class="page" id="page-me">
+
+  <!-- profile hero -->
+
+  <div class="me-hero">
+    <div class="avatar-wrap" onclick="document.getElementById('avatarInput').click()">
+      <div class="avatar-ring">
+        <img id="avatarImg" alt="">
+        <span class="avatar-placeholder" id="avatarPlaceholder">🕊️</span>
+      </div>
+      <div class="avatar-edit-hint">✦</div>
+    </div>
+    <input type="file" id="avatarInput" accept="image/*" style="display:none">
+    <div class="me-info">
+      <input class="me-name-input" id="meNameInput" placeholder="your name…" maxlength="24">
+      <div class="me-tagline">wellness · beauty · self</div>
+      <div class="me-streak-row">
+        <div class="me-badge">🔥 7 day streak</div>
+        <div class="me-badge">✦ april 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- goals -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-cross">◇</span>
+      <span class="section-label">my goals · 目標設定</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="goals-grid">
+      <div class="goal-card">
+        <div class="goal-icon">⚖️</div>
+        <div class="goal-label">target weight</div>
+        <input class="goal-input" id="goalWeight" placeholder="e.g. 50 kg" maxlength="12">
+      </div>
+      <div class="goal-card">
+        <div class="goal-icon">🍽️</div>
+        <div class="goal-label">daily calories</div>
+        <input class="goal-input" id="goalKcal" placeholder="e.g. 1500 kcal" maxlength="12">
+      </div>
+      <div class="goal-card">
+        <div class="goal-icon">💤</div>
+        <div class="goal-label">sleep target</div>
+        <input class="goal-input" id="goalSleep" placeholder="e.g. 8h" maxlength="10">
+      </div>
+      <div class="goal-card">
+        <div class="goal-icon">✨</div>
+        <div class="goal-label">my intention</div>
+        <input class="goal-input" id="goalIntention" placeholder="e.g. feel confident" maxlength="20">
+      </div>
+    </div>
+  </div>
+
+  <!-- role models -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-cross">✦</span>
+      <span class="section-label">role models · インスピレーション</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="rolemodel-grid">
+
+```
+  <div class="rolemodel-slot" id="rm0" onclick="document.getElementById('rm0input').click()">
+    <img id="rm0img" alt="">
+    <div class="rm-placeholder" id="rm0ph">
+      <div class="rm-cross">✞</div>
+      <div class="rm-hint">tap to add</div>
+    </div>
+    <div class="rm-caption-wrap">
+      <input class="rm-caption-input" id="rm0cap" placeholder="name or note…" maxlength="20" onclick="event.stopPropagation()">
+    </div>
+  </div>
+  <input type="file" id="rm0input" accept="image/*" style="display:none">
+
+  <div class="rolemodel-slot" id="rm1" onclick="document.getElementById('rm1input').click()">
+    <img id="rm1img" alt="">
+    <div class="rm-placeholder" id="rm1ph">
+      <div class="rm-cross">✞</div>
+      <div class="rm-hint">tap to add</div>
+    </div>
+    <div class="rm-caption-wrap">
+      <input class="rm-caption-input" id="rm1cap" placeholder="name or note…" maxlength="20" onclick="event.stopPropagation()">
+    </div>
+  </div>
+  <input type="file" id="rm1input" accept="image/*" style="display:none">
+
+  <div class="rolemodel-slot" id="rm2" onclick="document.getElementById('rm2input').click()">
+    <img id="rm2img" alt="">
+    <div class="rm-placeholder" id="rm2ph">
+      <div class="rm-cross">✞</div>
+      <div class="rm-hint">tap to add</div>
+    </div>
+    <div class="rm-caption-wrap">
+      <input class="rm-caption-input" id="rm2cap" placeholder="name or note…" maxlength="20" onclick="event.stopPropagation()">
+    </div>
+  </div>
+  <input type="file" id="rm2input" accept="image/*" style="display:none">
+
+  <div class="rolemodel-slot" id="rm3" onclick="document.getElementById('rm3input').click()">
+    <img id="rm3img" alt="">
+    <div class="rm-placeholder" id="rm3ph">
+      <div class="rm-cross">✞</div>
+      <div class="rm-hint">tap to add</div>
+    </div>
+    <div class="rm-caption-wrap">
+      <input class="rm-caption-input" id="rm3cap" placeholder="name or note…" maxlength="20" onclick="event.stopPropagation()">
+    </div>
+  </div>
+  <input type="file" id="rm3input" accept="image/*" style="display:none">
+
+</div>
+<!-- 憧れポイントメモ (機能1) -->
+<div class="rm-inspire-wrap">
+  <div class="rm-inspire-label">˚☠︎︎˚ この人たちのどこに憧れる？</div>
+  <textarea class="rm-inspire-text" id="rmInspireText"
+    placeholder="e.g. スタイル、自信、生き方、ファッション…"></textarea>
+</div>
+```
+
+  </div>
+
+  <!-- affirmation (既存) -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-cross">†</span>
+      <span class="section-label">my affirmation · 自分へのメッセージ</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="affirmation-block">
+      <div class="affirmation-label">write to yourself</div>
+      <textarea class="affirmation-textarea" id="affirmationText" placeholder="I am becoming the best version of myself…" rows="3"></textarea>
+    </div>
+  </div>
+
+  <!-- 引き寄せノート (機能3) -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-cross">✮⋆₊</span>
+      <span class="section-label">attraction · 引き寄せノート</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="attract-hint">現在形・断言で書こう ✦ "私はすでに〇〇である"</div>
+    <div class="attract-list" id="attractList"></div>
+    <div class="attract-add-row">
+      <input class="attract-input" id="attractInput"
+        placeholder="例：私はいつも自信に満ちている" maxlength="60">
+      <button class="attract-add-btn" onclick="addAttraction()">✦</button>
+    </div>
+  </div>
+
+  <!-- gratitude (機能5) -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-cross">｡:*:♡</span>
+      <span class="section-label">gratitude · 今日のありがとう 3つ</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="gratitude-hint">どんな小さなことでも ✦ 書くだけで脳が変わる</div>
+    <div class="gratitude-list">
+      <div class="gratitude-item">
+        <span class="gratitude-num">01</span>
+        <input class="gratitude-input" id="grat0" placeholder="今日よかったこと…" maxlength="60">
+      </div>
+      <div class="gratitude-item">
+        <span class="gratitude-num">02</span>
+        <input class="gratitude-input" id="grat1" placeholder="今日よかったこと…" maxlength="60">
+      </div>
+      <div class="gratitude-item">
+        <span class="gratitude-num">03</span>
+        <input class="gratitude-input" id="grat2" placeholder="今日よかったこと…" maxlength="60">
+      </div>
+    </div>
+  </div>
+
+  <button class="save-profile-btn" id="saveProfileBtn" onclick="saveProfile()">
+    <span>✦</span>
+    <span>save profile</span>
+    <span>✦</span>
+  </button>
+
+  <div class="spacer"></div>
+</div>
+
+<!-- ── LIGHTBOX ── -->
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕ &nbsp; close</button>
+  <img id="lightboxImg" alt="">
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
+<!-- ══════════════════════════
+     PAGE: DIARY (写メ日記)
+══════════════════════════ -->
+
+<div class="page" id="page-diary">
+  <div class="page-header">
+    <div class="page-title">† diary</div>
+    <button class="add-task-btn" onclick="openDiaryModal()">+ post</button>
+  </div>
+
+  <!-- weekly calendar -->
+
+  <div class="diary-weekly" id="diaryWeekly"></div>
+
+  <!-- instagram-style grid -->
+
+  <div class="diary-grid" id="diaryGrid">
+    <div class="diary-empty" id="diaryEmpty">
+      <span style="font-size:28px;color:var(--mauve-dim);display:block;margin-bottom:10px;">✞</span>
+      写真を追加しよう
+    </div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- diary modal -->
+
+<div class="diary-modal-overlay" id="diaryModalOverlay" onclick="closeDiaryModalOutside(event)">
+  <div class="diary-modal">
+    <div class="modal-header">
+      <div class="modal-title">† new post</div>
+      <button class="modal-close" onclick="closeDiaryModal()">✕</button>
+    </div>
+    <div class="diary-photo-zone" id="diaryPhotoZone" onclick="document.getElementById('diaryPhotoInput').click()">
+      <img id="diaryPhotoPreview" alt="" style="display:none;width:100%;height:100%;object-fit:cover;filter:grayscale(20%) contrast(1.05);">
+      <div id="diaryPhotoPH" style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+        <span style="font-size:28px;color:var(--mauve-dim);">✞</span>
+        <span style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;letter-spacing:3px;color:var(--dust);">tap to add photo</span>
+      </div>
+    </div>
+    <input type="file" id="diaryPhotoInput" accept="image/*" style="display:none">
+    <div class="form-field" style="margin-top:12px;">
+      <div class="form-label">caption · ひとこと</div>
+      <textarea class="form-input" id="diaryCaption" placeholder="今日のこと…" rows="2" style="resize:none;"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <div class="form-field" style="flex:1;">
+        <div class="form-label">mood</div>
+        <select class="task-cat-select" id="diaryMoodSel">
+          <option>😶 flat</option><option>🌧 low</option>
+          <option selected>🌤 okay</option><option>☀️ good</option><option>🌟 best</option>
+        </select>
+      </div>
+      <div class="form-field" style="flex:1;">
+        <div class="form-label">tag</div>
+        <select class="task-cat-select" id="diaryTagSel">
+          <option value="daily">daily</option><option value="fashion">fashion</option>
+          <option value="food">food</option><option value="beauty">beauty</option>
+          <option value="study">study</option><option value="health">health</option>
+        </select>
+      </div>
+    </div>
+    <button class="form-submit-btn" onclick="submitDiary()">✦ &nbsp; post &nbsp; ✦</button>
+  </div>
+</div>
+
+<!-- diary detail modal -->
+
+<div class="diary-detail-overlay" id="diaryDetailOverlay" onclick="closeDiaryDetail()">
+  <div class="diary-detail" onclick="event.stopPropagation()">
+    <button class="lightbox-close" onclick="closeDiaryDetail()" style="position:absolute;top:12px;right:12px;z-index:2;">✕</button>
+    <img id="diaryDetailImg" alt="" style="width:100%;max-height:320px;object-fit:cover;filter:grayscale(20%) contrast(1.05);display:block;">
+    <div style="padding:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div id="diaryDetailDate" style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:10px;letter-spacing:3px;color:var(--dust);"></div>
+        <div id="diaryDetailMood" style="font-size:16px;"></div>
+      </div>
+      <div id="diaryDetailCaption" style="font-family:'Cormorant Garamond',serif;font-size:14px;line-height:1.6;color:var(--white);"></div>
+      <div id="diaryDetailTag" style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:9px;letter-spacing:3px;color:var(--dust);margin-top:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════
+     PAGE: CYCLE (生理周期)
+══════════════════════════ -->
+
+<div class="page" id="page-cycle">
+  <div class="page-header"><div class="page-title">† cycle</div></div>
+
+  <!-- current status -->
+
+  <div class="cycle-hero">
+    <div class="cycle-phase-badge" id="cyclePhase">—</div>
+    <div class="cycle-day-num" id="cycleDayNum">—</div>
+    <div class="cycle-day-label" id="cycleDayLabel">周期開始日を記録しよう</div>
+  </div>
+
+  <!-- log start button -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-cross">🌸</span>
+      <span class="section-label">period start · 生理開始日</span>
+      <div class="section-line"></div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <input type="date" class="form-input" id="cycleStartInput" style="flex:1;">
+      <button class="form-submit-btn" style="margin:0;padding:9px 16px;white-space:nowrap;" onclick="logCycleStart()">✦ 記録</button>
+    </div>
+    <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:10px;letter-spacing:2px;color:var(--dust);margin-top:8px;" id="cycleLastLog"></div>
+  </div>
+
+  <!-- cycle length setting -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-cross">◇</span>
+      <span class="section-label">settings · サイクル設定</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="cycle-settings-row">
+      <div class="cycle-setting-card">
+        <div class="form-label">cycle length · 周期日数</div>
+        <input class="form-input" id="cycleLengthInput" type="number" value="28" min="20" max="45" style="margin-top:6px;">
+      </div>
+      <div class="cycle-setting-card">
+        <div class="form-label">period days · 生理日数</div>
+        <input class="form-input" id="periodLengthInput" type="number" value="5" min="1" max="10" style="margin-top:6px;">
+      </div>
+    </div>
+  </div>
+
+  <!-- 28-day visual calendar -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-cross">✦</span>
+      <span class="section-label">cycle map · 周期カレンダー</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="cycle-map" id="cycleMap"></div>
+    <div class="cycle-legend">
+      <div class="cycle-legend-item"><span class="cl-dot period"></span>生理</div>
+      <div class="cycle-legend-item"><span class="cl-dot fertile"></span>排卵期</div>
+      <div class="cycle-legend-item"><span class="cl-dot pms"></span>PMS</div>
+      <div class="cycle-legend-item"><span class="cl-dot today"></span>今日</div>
+    </div>
+  </div>
+
+  <!-- symptoms log -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-cross">†</span>
+      <span class="section-label">symptoms · 今日の症状</span>
+      <div class="section-line"></div>
+    </div>
+    <div class="symptom-chips" id="symptomChips">
+      <div class="sym-chip" onclick="toggleSymptom(this,'🤕 頭痛')">🤕 頭痛</div>
+      <div class="sym-chip" onclick="toggleSymptom(this,'😣 腹痛')">😣 腹痛</div>
+      <div class="sym-chip" onclick="toggleSymptom(this,'😴 倦怠感')">😴 倦怠感</div>
+      <div class="sym-chip" onclick="toggleSymptom(this,'😢 気分の落ち込み')">😢 気分の落ち込み</div>
+      <div class="sym-chip" onclick="toggleSymptom(this,'🔥 イライラ')">🔥 イライラ</div>
+      <div class="sym-chip" onclick="toggleSymptom(this,'🤢 吐き気')">🤢 吐き気</div>
+      <div class="sym-chip" onclick="toggleSymptom(this,'💤 眠気')">💤 眠気</div>
+      <div class="sym-chip" onclick="toggleSymptom(this,'🍫 食欲増加')">🍫 食欲増加</div>
+    </div>
+    <button class="form-submit-btn" style="margin-top:14px;" onclick="saveSymptoms()">✦ &nbsp; 今日の症状を保存</button>
+  </div>
+
+  <!-- symptom history -->
+
+  <div class="section">
+    <div class="section-header">
+      <span class="section-cross">𝜗𝜚</span>
+      <span class="section-label">history · 体調の振り返り</span>
+      <div class="section-line"></div>
+    </div>
+    <div id="symptomHistory" style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;letter-spacing:1px;color:var(--dust);">
+      まだ記録がありません ✦
+    </div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- ══════════════════════════
+     PAGE: TIMER (授業タイマー)
+══════════════════════════ -->
+
+<div class="page" id="page-timer">
+  <div class="page-header"><div class="page-title">† timer</div></div>
+
+  <div class="timer-hero">
+    <!-- ring -->
+    <div class="timer-ring-wrap">
+      <svg class="timer-svg" viewBox="0 0 200 200">
+        <defs>
+          <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="var(--dust)"/>
+            <stop offset="100%" stop-color="var(--mauve)"/>
+          </linearGradient>
+        </defs>
+        <circle class="timer-track" cx="100" cy="100" r="88"/>
+        <circle class="timer-prog" id="timerRingProg" cx="100" cy="100" r="88"
+          stroke-dasharray="553" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-center">
+        <div class="timer-display" id="timerDisplay">100:00</div>
+        <div class="timer-label" id="timerLabel">授業タイマー</div>
+      </div>
+    </div>
+
+```
+<!-- controls -->
+<div class="timer-controls">
+  <button class="timer-btn timer-start" id="timerStartBtn" onclick="timerToggle()">▶ start</button>
+  <button class="timer-btn timer-reset" onclick="timerReset()">↩ reset</button>
+</div>
+
+<!-- presets -->
+<div class="timer-presets">
+  <div class="timer-preset active" onclick="setTimerPreset(this,100)">100分</div>
+  <div class="timer-preset" onclick="setTimerPreset(this,90)">90分</div>
+  <div class="timer-preset" onclick="setTimerPreset(this,60)">60分</div>
+  <div class="timer-preset" onclick="setTimerPreset(this,25)">25分</div>
+  <div class="timer-preset" onclick="setTimerPreset(this,5)">5分</div>
+</div>
+
+<!-- session log -->
+<div class="section" style="margin-top:8px;">
+  <div class="section-header">
+    <span class="section-cross">◇</span>
+    <span class="section-label">today's sessions</span>
+    <div class="section-line"></div>
+  </div>
+  <div id="timerSessionLog" style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;letter-spacing:2px;color:var(--dust);padding:8px 0;">
+    セッションがまだありません ✦
+  </div>
+</div>
+```
+
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- ══ NAV ══ -->
+
+<nav>
+  <div class="ni" onclick="navTap(this,'home')"><span class="ni-icon">✞</span><span class="nl">home</span></div>
+  <div class="ni" onclick="navTap(this,'food')"><span class="ni-icon">◇</span><span class="nl">food</span></div>
+  <div class="ni ni-me" onclick="navTap(this,'me')"><span class="ni-icon">🕊️</span><span class="nl">me</span></div>
+  <div class="ni" onclick="navTap(this,'diary')"><span class="ni-icon">📷</span><span class="nl">diary</span></div>
+  <div class="ni" onclick="showMoreMenu(this)"><span class="ni-icon">···</span><span class="nl">more</span></div>
+</nav>
+
+<!-- more menu -->
+
+<div class="more-menu" id="moreMenu">
+  <div class="more-item" onclick="goPageFromMore('tasks')"><span>◻</span> tasks</div>
+  <div class="more-item" onclick="goPageFromMore('stats')"><span>✦</span> stats</div>
+  <div class="more-item" onclick="goPageFromMore('cycle')"><span>🌸</span> cycle</div>
+  <div class="more-item" onclick="goPageFromMore('timer')"><span>⏱</span> timer</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let currentMood = { emoji:'🌤', label:'okay' };
+let tasks = [];
+let currentFilter = 'all';
+let meals = [];
+let currentMealType = '朝食';
+let mealPhotoData = null;
+const KCAL_GOAL = 1500;
+const CARB_GOAL = 180, FAT_GOAL = 50, PROT_GOAL = 60;
+let symptomLog = [];
+
+// ── NAVIGATION ──
+function navTap(el, name) {
+  // neon flash
+  el.classList.add('tapped');
+  setTimeout(() => el.classList.remove('tapped'), 350);
+  goPage(name, el);
+}
+
+function goPage(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if (el) el.classList.add('active');
+  window.scrollTo(0,0);
+  if (name==='tasks') renderTasks();
+  if (name==='food')  renderMeals();
+  if (name==='stats') { renderStatsLog(); setTimeout(() => drawStatsGraph(currentStatsTab), 50); }
+  if (name==='diary') renderDiaryGrid();
+  if (name==='cycle') renderCycle();
+}
+
+function goPageFromMore(name) {
+  document.getElementById('moreMenu').classList.remove('open');
+  // find matching nav item or use ··· as fallback
+  const navItems = document.querySelectorAll('.ni');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  navItems.forEach(n => n.classList.remove('active'));
+  // activate ··· tab
+  navItems[navItems.length-1].classList.add('active');
+  document.getElementById('page-'+name).classList.add('active');
+  window.scrollTo(0,0);
+  if (name==='tasks') renderTasks();
+  if (name==='stats') { renderStatsLog(); setTimeout(() => drawStatsGraph(currentStatsTab), 50); }
+  if (name==='cycle') renderCycle();
+}
+
+function showMoreMenu(el) {
+  const menu = document.getElementById('moreMenu');
+  menu.classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  const menu = document.getElementById('moreMenu');
+  if (menu && menu.classList.contains('open')
+    && !e.target.closest('.more-menu')
+    && !e.target.closest('.ni')) {
+    menu.classList.remove('open');
+  }
+});
+
+// ── MOOD ── (統合版 - 重複削除)
+function selectMood(el, emoji, label) {
+  document.querySelectorAll('.mood-tile').forEach(t => t.classList.remove('sel'));
+  el.classList.add('sel');
+  currentMood = { emoji, label };
+  saveTodayLog();
+  moodHistory[6].emoji = emoji;
+  if (document.getElementById('moodDots')) renderMoodDots();
+  showToast('mood saved ✦');
+}
+
+// ── ROUTINE ──
+let routineItems = [
+  { id:1, name:'洗顔・スキンケア',    meta:'morning · beauty ritual', done:false },
+  { id:2, name:'薬を飲む',           meta:'morning · health',        done:false },
+  { id:3, name:'今日のコーデを決める', meta:'style · fashion',         done:false },
+  { id:4, name:'課題を30分やる',      meta:'study · focus',           done:false },
+  { id:5, name:'ウォーキング 20分',   meta:'body · wellness',         done:false },
+  { id:6, name:'ナイトスキンケア',    meta:'night · beauty ritual',   done:false },
+];
+let routineEditMode = false;
+
+function renderRoutine() {
+  const list = document.getElementById('routineList');
+  if (!list) return;
+  list.innerHTML = routineItems.map(item => `
+    <div class="check-item" id="ri-${item.id}" onclick="routineEditMode ? null : toggleRoutineItem(${item.id})">
+      <div class="ci-sym ${item.done ? 'done' : ''}">${item.done ? '✦' : '◇'}</div>
+      <div class="ci-info">
+        <div class="ci-name ${item.done ? 'done' : ''}">${item.name}</div>
+        <div class="ci-meta">${item.meta}</div>
+      </div>
+      <button class="routine-del-btn ${routineEditMode ? 'visible' : ''}"
+        onclick="event.stopPropagation(); deleteRoutineItem(${item.id})">✕</button>
+    </div>
+  `).join('');
+}
+
+function toggleRoutineItem(id) {
+  const item = routineItems.find(r => r.id === id);
+  if (!item) return;
+  item.done = !item.done;
+  const el = document.getElementById('ri-' + id);
+  if (item.done && el) {
+    el.classList.add('neon-flash');
+    setTimeout(() => el.classList.remove('neon-flash'), 600);
+    showToast('completed ✦');
+  }
+  renderRoutine();
+}
+
+function toggleRoutineEdit() {
+  routineEditMode = !routineEditMode;
+  const btn = document.getElementById('routineEditBtn');
+  const addRow = document.getElementById('routineAddRow');
+  btn.classList.toggle('active', routineEditMode);
+  btn.textContent = routineEditMode ? '完了' : '編集';
+  addRow.style.display = routineEditMode ? 'flex' : 'none';
+  if (routineEditMode) document.getElementById('routineAddInput').focus();
+  renderRoutine();
+}
+
+function addRoutineItem() {
+  const input = document.getElementById('routineAddInput');
+  const meta  = document.getElementById('routineAddMeta');
+  const name = input.value.trim();
+  if (!name) return;
+  routineItems.push({ id: Date.now(), name, meta: meta.value, done: false });
+  input.value = '';
+  renderRoutine();
+  showToast('routine added ✦');
+}
+
+function deleteRoutineItem(id) {
+  routineItems = routineItems.filter(r => r.id !== id);
+  renderRoutine();
+}
+
+document.getElementById('routineAddInput')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter') addRoutineItem();
+});
+
+renderRoutine();
+
+// ── TASKS ──
+function toggleAddTask() {
+  const row = document.getElementById('taskInputRow');
+  row.classList.toggle('visible');
+  if (row.classList.contains('visible')) document.getElementById('taskInput').focus();
+}
+
+function addTask() {
+  const input = document.getElementById('taskInput');
+  const catSel = document.getElementById('taskCatSelect');
+  const val = input.value.trim();
+  if (!val) return;
+  const cat = catSel ? catSel.value : 'other';
+  tasks.push({ id: Date.now(), name: val, cat, done: false });
+  input.value = '';
+  document.getElementById('taskInputRow').classList.remove('visible');
+  renderTasks();
+  updateHomeTaskCount();
+  showToast('task added ✦');
+}
+
+document.getElementById('taskInput').addEventListener('keydown', e => {
+  if (e.key==='Enter') addTask();
+});
+
+function filterCat(el, cat) {
+  document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = cat;
+  renderTasks();
+}
+
+function renderTasks() {
+  const list = document.getElementById('tasksList');
+  const filtered = currentFilter==='all' ? tasks : tasks.filter(t => t.cat===currentFilter);
+  if (!filtered.length) {
+    list.innerHTML = '<div class="tasks-empty">no tasks yet — add one above ✦</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(t => `
+    <div class="task-row ${t.done?'':''}  " id="tr-${t.id}" onclick="toggleTask(${t.id})">
+      <div class="task-sym ${t.done?'done':''}">${t.done?'✦':'◇'}</div>
+      <div class="task-body">
+        <div class="task-name ${t.done?'done':''}">${t.name}</div>
+        <div class="task-cat-label">${t.cat}</div>
+      </div>
+      <div class="task-del" onclick="deleteTask(event,${t.id})">✕</div>
+    </div>
+  `).join('');
+}
+
+function toggleTask(id) {
+  const t = tasks.find(x => x.id===id);
+  if (!t) return;
+  t.done = !t.done;
+  const row = document.getElementById('tr-'+id);
+  if (t.done && row) {
+    row.classList.add('neon-flash');
+    setTimeout(()=>row.classList.remove('neon-flash'),500);
+    showToast('done ✦');
+  }
+  renderTasks();
+  updateHomeTaskCount();
+}
+
+function deleteTask(e, id) {
+  e.stopPropagation();
+  tasks = tasks.filter(t => t.id!==id);
+  renderTasks();
+  updateHomeTaskCount();
+  showToast('removed †');
+}
+
+function updateHomeTaskCount() {
+  const total = tasks.length;
+  const done = tasks.filter(t=>t.done).length;
+  document.getElementById('homeTaskCount').innerHTML = `${done}<sup>/ ${total}</sup>`;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('homeTaskBar').style.width = pct+'%';
+  // home widget preview
+  const preview = document.getElementById('homeTaskPreview');
+  if (!preview) return;
+  const pending = tasks.filter(t => !t.done);
+  if (!tasks.length) {
+    preview.innerHTML = '<span style="color:var(--dust);">タスクがまだありません ✦</span>';
+    return;
+  }
+  preview.innerHTML = pending.slice(0,3).map(t => `
+    <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:10px;color:var(--dust);">◇</span>
+      <span style="font-size:13px;font-weight:300;">${t.name}</span>
+      <span style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:8px;letter-spacing:2px;color:var(--dust);margin-left:auto;">${t.cat}</span>
+    </div>
+  `).join('') +
+  (done > 0 || tasks.length > 3 ? `
+    <div style="font-size:9px;letter-spacing:2px;color:var(--dust);padding-top:6px;font-family:'Cormorant Garamond',serif;font-style:italic;">
+      ${done}/${total} 完了 ✦ ${pending.length > 3 ? `他 ${pending.length-3} 件` : ''}
+    </div>
+  ` : '');
+}
+
+// ── PHOTO ──
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = document.getElementById('userPhoto');
+    img.src = ev.target.result;
+    img.classList.add('visible');
+    document.getElementById('uploadPlaceholder').classList.add('hidden');
+    showToast('photo added ✦');
+  };
+  reader.readAsDataURL(file);
+});
+
+// ── LOG ──
+const logData = [
+  { date:'apr 24', emoji:'🌧', label:'low',  kcal:1240 },
+  { date:'apr 23', emoji:'🌤', label:'okay', kcal:1380 },
+  { date:'apr 22', emoji:'☀️', label:'good', kcal:1510 },
+  { date:'apr 21', emoji:'😶', label:'flat', kcal:1190 },
+  { date:'apr 20', emoji:'🌟', label:'best', kcal:1450 },
+  { date:'apr 19', emoji:'🌧', label:'low',  kcal:1100 },
+  { date:'apr 18', emoji:'🌤', label:'okay', kcal:1320 },
+];
+
+function saveTodayLog() {
+  logData[0].emoji = currentMood.emoji;
+  logData[0].label = currentMood.label;
+}
+
+// ── PDF EXPORT ──
+function exportPDF() {
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+
+    // background
+    doc.setFillColor(12,11,13);
+    doc.rect(0,0,210,297,'F');
+
+    // title
+    doc.setTextColor(201,170,195);
+    doc.setFontSize(22);
+    doc.setFont('helvetica','bold');
+    doc.text('† journal — weekly log †', 105, 28, { align:'center' });
+
+    // subtitle
+    doc.setFontSize(9);
+    doc.setTextColor(122,104,114);
+    doc.text('wellness · beauty · self', 105, 36, { align:'center' });
+
+    // divider
+    doc.setDrawColor(201,170,195);
+    doc.setLineWidth(0.2);
+    doc.line(24, 42, 186, 42);
+
+    // date
+    doc.setFontSize(8);
+    doc.setTextColor(122,104,114);
+    doc.text('exported: april 24, 2026', 24, 50);
+
+    // table header
+    doc.setFontSize(8);
+    doc.setTextColor(201,170,195);
+    doc.text('DATE', 24, 62);
+    doc.text('MOOD', 65, 62);
+    doc.text('CALORIES', 105, 62);
+    doc.text('NOTE', 155, 62);
+
+    doc.setDrawColor(50,40,50);
+    doc.line(24, 65, 186, 65);
+
+    // rows
+    logData.forEach((row, i) => {
+      const y = 74 + i * 12;
+      doc.setTextColor(240,234,238);
+      doc.setFontSize(9);
+      doc.text(row.date, 24, y);
+      doc.text(row.label, 65, y);
+      doc.setTextColor(201,170,195);
+      doc.text(row.kcal + ' kcal', 105, y);
+      doc.setTextColor(122,104,114);
+      doc.text('—', 155, y);
+      doc.setDrawColor(30,27,32);
+      doc.line(24, y+4, 186, y+4);
+    });
+
+    // avg
+    const avg = Math.round(logData.reduce((s,r)=>s+r.kcal,0)/logData.length);
+    const yAvg = 74 + logData.length*12 + 10;
+    doc.setTextColor(201,170,195);
+    doc.setFontSize(9);
+    doc.text('avg. calories this week:', 24, yAvg);
+    doc.setTextColor(240,234,238);
+    doc.text(avg + ' kcal', 95, yAvg);
+
+    // footer
+    doc.setFontSize(7);
+    doc.setTextColor(60,50,60);
+    doc.text('† go at your own pace — that alone is enough. †', 105, 285, { align:'center' });
+
+    doc.save('journal-weekly-log.pdf');
+    showToast('PDF saved ✦');
+  } catch(e) {
+    showToast('export ready ✦');
+    console.error(e);
+  }
+}
+
+// ── FOOD PAGE ──
+function openMealModal() {
+  document.getElementById('mealModalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  // reset form
+  document.getElementById('formMenuName').value = '';
+  document.getElementById('formKcal').value = '';
+  document.getElementById('formCarb').value = '';
+  document.getElementById('formFat').value = '';
+  document.getElementById('formProt').value = '';
+  document.getElementById('mealPhotoPreview').classList.remove('visible');
+  document.getElementById('mealPhotoPreview').src = '';
+  mealPhotoData = null;
+  document.querySelectorAll('.meal-type-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+  currentMealType = '朝食';
+}
+function closeMealModal() {
+  document.getElementById('mealModalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeMealModalOutside(e) {
+  if (e.target === document.getElementById('mealModalOverlay')) closeMealModal();
+}
+function selectMealType(el, type) {
+  document.querySelectorAll('.meal-type-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  currentMealType = type;
+}
+
+document.getElementById('mealPhotoInput').addEventListener('change', function(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    mealPhotoData = ev.target.result;
+    const prev = document.getElementById('mealPhotoPreview');
+    prev.src = mealPhotoData; prev.classList.add('visible');
+  };
+  reader.readAsDataURL(file);
+});
+
+function submitMeal() {
+  const name = document.getElementById('formMenuName').value.trim();
+  const kcal = parseInt(document.getElementById('formKcal').value) || 0;
+  if (!name) { showToast('メニュー名を入力してね †'); return; }
+  const meal = {
+    id: Date.now(), name, type: currentMealType, kcal,
+    carb: parseInt(document.getElementById('formCarb').value) || 0,
+    fat:  parseInt(document.getElementById('formFat').value)  || 0,
+    prot: parseInt(document.getElementById('formProt').value) || 0,
+    photo: mealPhotoData,
+    emoji: {朝食:'🌅',昼食:'☀️',夕食:'🌙',間食:'🍬'}[currentMealType] || '🍽️',
+  };
+  meals.push(meal);
+  closeMealModal();
+  renderMeals();
+  updateFoodSummary();
+  showToast('meal saved ✦');
+}
+
+function deleteMeal(id) {
+  meals = meals.filter(m => m.id !== id);
+  renderMeals();
+  updateFoodSummary();
+  showToast('removed †');
+}
+
+function renderMeals() {
+  const list = document.getElementById('mealList');
+  if (!meals.length) {
+    list.innerHTML = '<div class="food-empty"><span class="food-empty-cross">✞</span>今日の食事を記録しよう</div>';
+    return;
+  }
+  const typeOrder = ['朝食','昼食','夕食','間食'];
+  const grouped = {};
+  typeOrder.forEach(t => { grouped[t] = meals.filter(m => m.type === t); });
+
+  list.innerHTML = typeOrder.map(type => {
+    const group = grouped[type];
+    if (!group.length) return '';
+    return `
+      <div style="margin-top:16px;">
+        <div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:9px;letter-spacing:4px;color:var(--dust);padding:0 0 8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;">
+          <span style="color:var(--mauve-dim);">†</span>${type}
+          <span style="margin-left:auto;color:var(--mauve);">${group.reduce((s,m)=>s+m.kcal,0)} kcal</span>
+        </div>
+        ${group.map(m => `
+        <div class="meal-card" id="mc-${m.id}">
+          <div class="meal-card-top">
+            ${m.photo
+              ? `<img class="meal-thumb visible" src="${m.photo}" alt="" onclick="openLightbox('${m.photo}','${m.name}')" style="cursor:zoom-in;">`
+              : `<div class="meal-thumb-placeholder">${m.emoji}</div>`}
+            <div class="meal-info">
+              <div class="meal-name-row">
+                <div class="meal-name">${m.name}</div>
+                <div class="meal-kcal-badge">${m.kcal} kcal</div>
+              </div>
+              <div class="meal-type-label">${m.type}</div>
+              ${(m.carb||m.fat||m.prot) ? `
+              <div class="meal-macros-row">
+                ${m.carb ? `<div class="meal-macro">糖質 <span>${m.carb}g</span></div>` : ''}
+                ${m.fat  ? `<div class="meal-macro">脂質 <span>${m.fat}g</span></div>` : ''}
+                ${m.prot ? `<div class="meal-macro">タンパク <span>${m.prot}g</span></div>` : ''}
+              </div>` : ''}
+            </div>
+            <button class="meal-del-btn" onclick="deleteMeal(${m.id})">✕</button>
+          </div>
+        </div>`).join('')}
+      </div>`;
+  }).join('');
+}
+
+function updateFoodSummary() {
+  const total  = meals.reduce((s,m) => s+m.kcal, 0);
+  const tCarb  = meals.reduce((s,m) => s+m.carb, 0);
+  const tFat   = meals.reduce((s,m) => s+m.fat,  0);
+  const tProt  = meals.reduce((s,m) => s+m.prot, 0);
+  document.getElementById('foodTotalKcal').textContent = total.toLocaleString();
+  document.getElementById('foodMainBar').style.width = Math.min(100, Math.round(total/KCAL_GOAL*100)) + '%';
+  document.getElementById('macroCarb').innerHTML = tCarb + '<sup>g</sup>';
+  document.getElementById('macroFat').innerHTML  = tFat  + '<sup>g</sup>';
+  document.getElementById('macroProt').innerHTML = tProt + '<sup>g</sup>';
+  document.getElementById('macroBarCarb').style.width = Math.min(100, Math.round(tCarb/CARB_GOAL*100)) + '%';
+  document.getElementById('macroBarFat').style.width  = Math.min(100, Math.round(tFat/FAT_GOAL*100))   + '%';
+  document.getElementById('macroBarProt').style.width = Math.min(100, Math.round(tProt/PROT_GOAL*100)) + '%';
+  // sync home kcal
+  document.getElementById('homeKcal').innerHTML = total.toLocaleString() + '<sup>kcal</sup>';
+}
+
+function exportFoodPDF() {
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+    const today = new Date();
+    const dateStr = `${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}`;
+
+    doc.setFillColor(12,11,13); doc.rect(0,0,210,297,'F');
+    doc.setTextColor(201,170,195); doc.setFontSize(20); doc.setFont('helvetica','bold');
+    doc.text('† food log †', 105, 26, {align:'center'});
+    doc.setFontSize(8); doc.setTextColor(122,104,114);
+    doc.text('wellness · beauty · self', 105, 33, {align:'center'});
+    doc.text(dateStr, 24, 33);
+    doc.setDrawColor(201,170,195); doc.setLineWidth(0.2); doc.line(24,38,186,38);
+
+    // totals
+    const total = meals.reduce((s,m)=>s+m.kcal,0);
+    const tC = meals.reduce((s,m)=>s+m.carb,0);
+    const tF = meals.reduce((s,m)=>s+m.fat,0);
+    const tP = meals.reduce((s,m)=>s+m.prot,0);
+    doc.setFontSize(22); doc.setTextColor(232,221,230);
+    doc.text(total + ' kcal', 105, 52, {align:'center'});
+    doc.setFontSize(8); doc.setTextColor(122,104,114);
+    doc.text(`carbs ${tC}g  ·  fat ${tF}g  ·  protein ${tP}g`, 105, 60, {align:'center'});
+    doc.setDrawColor(40,35,42); doc.line(24,65,186,65);
+
+    let y = 74;
+    const typeOrder = ['朝食','昼食','夕食','間食'];
+    typeOrder.forEach(type => {
+      const group = meals.filter(m => m.type===type);
+      if (!group.length) return;
+      doc.setFontSize(8); doc.setTextColor(201,170,195);
+      doc.text('— ' + type, 24, y); y += 6;
+      group.forEach(m => {
+        doc.setFontSize(10); doc.setTextColor(240,234,238);
+        doc.text(m.name, 28, y);
+        doc.setTextColor(201,170,195);
+        doc.text(m.kcal + ' kcal', 160, y, {align:'right'});
+        if (m.carb||m.fat||m.prot) {
+          y += 5; doc.setFontSize(7); doc.setTextColor(122,104,114);
+          const macroStr = [m.carb?`糖${m.carb}g`:'', m.fat?`脂${m.fat}g`:'', m.prot?`P${m.prot}g`:''].filter(Boolean).join('  ');
+          doc.text(macroStr, 30, y);
+        }
+        y += 7;
+      });
+      y += 3;
+    });
+
+    doc.setFontSize(7); doc.setTextColor(50,42,54);
+    doc.text('† go at your own pace — that alone is enough. †', 105, 288, {align:'center'});
+    doc.save(`journal-food-${dateStr}.pdf`);
+    showToast('PDF saved ✦');
+  } catch(e) { showToast('export failed †'); console.error(e); }
+}
+
+// ── STATS PAGE ──
+// 直近7日分の日付を自動生成（データは空で初期化）
+const _today = new Date();
+const weekData = Array.from({length:7}, (_,i) => {
+  const d = new Date(_today);
+  d.setDate(_today.getDate() - (6 - i));
+  const mo = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'][d.getMonth()];
+  return { date:`${mo} ${d.getDate()}`, d:String(d.getDate()), mood:'—', moodScore:0, kcal:0, sleep:0 };
+});
+const moodLabels = { 1:'low', 2:'flat', 3:'okay', 4:'good', 5:'best' };
+let currentStatsTab = 'mood';
+
+function switchStatsTab(el, tab) {
+  document.querySelectorAll('.stats-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentStatsTab = tab;
+  drawStatsGraph(tab);
+}
+
+function drawStatsGraph(tab) {
+  const canvas = document.getElementById('statsCanvas');
+  if (!canvas) return;
+  // resize to actual CSS width
+  canvas.width  = canvas.offsetWidth  || 320;
+  canvas.height = 180;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const pad = { l:34, r:16, t:16, b:32 };
+  const gW = W - pad.l - pad.r;
+  const gH = H - pad.t - pad.b;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // grid lines
+  const gridCount = 4;
+  ctx.strokeStyle = 'rgba(201,170,195,0.08)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= gridCount; i++) {
+    const y = pad.t + (gH / gridCount) * i;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+  }
+
+  // data
+  let vals, maxVal, minVal, goalLine, lineColor, fillColor, yLabel;
+  if (tab === 'mood') {
+    vals = weekData.map(d => d.moodScore);
+    maxVal = 5; minVal = 0; goalLine = null;
+    lineColor = '#c9aac3'; fillColor = 'rgba(201,170,195,0.08)';
+    yLabel = (v) => ['','😶','😐','🌤','☀️','🌟'][v] || '';
+  } else if (tab === 'kcal') {
+    vals = weekData.map(d => d.kcal);
+    maxVal = 2000; minVal = 0; goalLine = 1500;
+    lineColor = '#d4849e'; fillColor = 'rgba(212,132,158,0.08)';
+    yLabel = (v) => v === 0 ? '0' : v === 1000 ? '1k' : v === 2000 ? '2k' : '';
+  } else {
+    vals = weekData.map(d => d.sleep);
+    maxVal = 10; minVal = 0; goalLine = 8;
+    lineColor = '#a090b8'; fillColor = 'rgba(160,144,184,0.08)';
+    yLabel = (v) => v + 'h';
+  }
+
+  const toX = (i) => pad.l + (gW / (vals.length - 1)) * i;
+  const toY = (v) => pad.t + gH - (gH * (v - minVal) / (maxVal - minVal));
+
+  // goal line
+  if (goalLine !== null) {
+    const gy = toY(goalLine);
+    ctx.strokeStyle = 'rgba(201,170,195,0.25)';
+    ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, gy); ctx.lineTo(W - pad.r, gy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(201,170,195,0.35)';
+    ctx.font = '8px serif'; ctx.fillText('goal', W - pad.r + 2, gy + 3);
+  }
+
+  // area fill
+  ctx.beginPath();
+  ctx.moveTo(toX(0), toY(vals[0]));
+  vals.forEach((v, i) => { if (i > 0) ctx.lineTo(toX(i), toY(v)); });
+  ctx.lineTo(toX(vals.length - 1), pad.t + gH);
+  ctx.lineTo(toX(0), pad.t + gH);
+  ctx.closePath();
+  ctx.fillStyle = fillColor; ctx.fill();
+
+  // line
+  ctx.beginPath();
+  ctx.moveTo(toX(0), toY(vals[0]));
+  vals.forEach((v, i) => { if (i > 0) ctx.lineTo(toX(i), toY(v)); });
+  ctx.strokeStyle = lineColor; ctx.lineWidth = 1.5;
+  ctx.setLineDash([]); ctx.stroke();
+
+  // dots + glow
+  vals.forEach((v, i) => {
+    const x = toX(i), y = toY(v);
+    // glow
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, 8);
+    grad.addColorStop(0, lineColor.replace(')', ',0.4)').replace('rgb', 'rgba'));
+    grad.addColorStop(1, 'transparent');
+    ctx.beginPath(); ctx.arc(x, y, 8, 0, Math.PI * 2);
+    ctx.fillStyle = grad; ctx.fill();
+    // dot
+    ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = lineColor; ctx.fill();
+    // today dot larger
+    if (i === vals.length - 1) {
+      ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2);
+      ctx.strokeStyle = lineColor; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+  });
+
+  // x-axis labels
+  ctx.fillStyle = 'rgba(122,104,114,0.8)';
+  ctx.font = '9px serif'; ctx.textAlign = 'center';
+  weekData.forEach((d, i) => {
+    ctx.fillText(d.d, toX(i), H - 6);
+  });
+
+  // y-axis labels
+  ctx.textAlign = 'right';
+  if (tab === 'mood') {
+    [1,2,3,4,5].forEach(v => {
+      ctx.fillStyle = 'rgba(122,104,114,0.6)';
+      ctx.font = '9px serif';
+      ctx.fillText(v, pad.l - 4, toY(v) + 3);
+    });
+  } else {
+    [0, Math.round(maxVal*0.5), maxVal].forEach(v => {
+      ctx.fillStyle = 'rgba(122,104,114,0.6)';
+      ctx.font = '9px serif';
+      ctx.fillText(yLabel(v), pad.l - 4, toY(v) + 3);
+    });
+  }
+}
+
+function renderStatsLog() {
+  const el = document.getElementById('statsLogList');
+  if (!el) return;
+  el.innerHTML = [...weekData].reverse().map(d => `
+    <div class="log-entry">
+      <span class="log-date">${d.date}</span>
+      <span class="log-mood">${d.mood}</span>
+      <span style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:10px;color:var(--dust);">${moodLabels[d.moodScore]||''}</span>
+      <span class="log-kcal">${d.kcal} kcal</span>
+      <span style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:10px;color:var(--dust);margin-left:8px;">${d.sleep}h</span>
+    </div>
+  `).join('');
+
+  // summary
+  const avgKcal = Math.round(weekData.reduce((s,d) => s+d.kcal, 0) / weekData.length);
+  const avgSleep = (weekData.reduce((s,d) => s+d.sleep, 0) / weekData.length).toFixed(1);
+  const bestMoodScore = Math.max(...weekData.map(d => d.moodScore));
+  const bestMood = weekData.find(d => d.moodScore === bestMoodScore)?.mood || '—';
+  document.getElementById('statsAvgKcal').textContent  = avgKcal;
+  document.getElementById('statsAvgSleep').textContent = avgSleep + 'h';
+  document.getElementById('statsBestMood').textContent = bestMood;
+}
+
+function exportStatsPDF() {
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+    const today = new Date();
+    const ds = `${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')}`;
+
+    // bg
+    doc.setFillColor(12,11,13); doc.rect(0,0,210,297,'F');
+
+    // title
+    doc.setTextColor(201,170,195); doc.setFontSize(20); doc.setFont('helvetica','bold');
+    doc.text('† weekly stats †', 105, 26, {align:'center'});
+    doc.setFontSize(8); doc.setTextColor(122,104,114);
+    doc.text('wellness · beauty · self', 105, 33, {align:'center'});
+    doc.text('exported: ' + ds, 24, 33);
+    doc.setDrawColor(201,170,195); doc.setLineWidth(0.2); doc.line(24,38,186,38);
+
+    // summary row
+    const avgKcal = Math.round(weekData.reduce((s,d)=>s+d.kcal,0)/weekData.length);
+    const avgSleep = (weekData.reduce((s,d)=>s+d.sleep,0)/weekData.length).toFixed(1);
+    const bestScore = Math.max(...weekData.map(d=>d.moodScore));
+    const bestMood = moodLabels[bestScore] || '—';
+
+    doc.setFontSize(9); doc.setTextColor(201,170,195);
+    doc.text('avg calories', 40, 50, {align:'center'});
+    doc.text('avg sleep', 105, 50, {align:'center'});
+    doc.text('top mood', 170, 50, {align:'center'});
+    doc.setFontSize(16); doc.setTextColor(232,221,230);
+    doc.text(String(avgKcal), 40, 60, {align:'center'});
+    doc.text(avgSleep+'h', 105, 60, {align:'center'});
+    doc.text(bestMood, 170, 60, {align:'center'});
+
+    doc.setDrawColor(40,35,42); doc.line(24,65,186,65);
+
+    // graph (canvas → PNG → embed)
+    try {
+      const canvas = document.getElementById('statsCanvas');
+      const imgData = canvas.toDataURL('image/png');
+      doc.addImage(imgData, 'PNG', 24, 68, 162, 48);
+    } catch(e) { /* skip if cross-origin issue */ }
+
+    // table
+    let y = 122;
+    doc.setFontSize(8); doc.setTextColor(201,170,195);
+    doc.text('DATE', 24, y); doc.text('MOOD', 65, y);
+    doc.text('KCAL', 105, y); doc.text('SLEEP', 145, y);
+    doc.setDrawColor(50,40,50); doc.line(24, y+3, 186, y+3);
+    y += 10;
+
+    [...weekData].reverse().forEach(d => {
+      doc.setTextColor(240,234,238); doc.setFontSize(9);
+      doc.text(d.date, 24, y);
+      doc.text(d.mood + ' ' + (moodLabels[d.moodScore]||''), 65, y);
+      doc.setTextColor(201,170,195);
+      doc.text(String(d.kcal), 105, y);
+      doc.setTextColor(240,234,238);
+      doc.text(d.sleep+'h', 145, y);
+      doc.setDrawColor(25,22,28); doc.line(24,y+3,186,y+3);
+      y += 10;
+    });
+
+    doc.setFontSize(7); doc.setTextColor(50,42,54);
+    doc.text('† go at your own pace — that alone is enough. †', 105, 288, {align:'center'});
+    doc.save(`journal-stats-${ds}.pdf`);
+    showToast('PDF saved ✦');
+  } catch(e) { showToast('export failed †'); console.error(e); }
+}
+
+// ── ATTRACTION (引き寄せノート) ──
+let attractions = [];
+
+function addAttraction() {
+  const input = document.getElementById('attractInput');
+  const val = input.value.trim();
+  if (!val) return;
+  attractions.push({ id: Date.now(), text: val });
+  input.value = '';
+  renderAttractions();
+  showToast('引き寄せた ✮⋆₊');
+}
+
+function deleteAttraction(id) {
+  attractions = attractions.filter(a => a.id !== id);
+  renderAttractions();
+}
+
+function renderAttractions() {
+  const list = document.getElementById('attractList');
+  if (!list) return;
+  if (!attractions.length) {
+    list.innerHTML = `<div style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;letter-spacing:2px;color:var(--dust);padding:8px 0;">まだ書いていません — 現在形で書いてみよう ✦</div>`;
+    return;
+  }
+  list.innerHTML = attractions.map(a => `
+    <div class="attract-item">
+      <span class="attract-sym">✮</span>
+      <div class="attract-text">${a.text}</div>
+      <button class="attract-del" onclick="deleteAttraction(${a.id})">✕</button>
+    </div>
+  `).join('');
+}
+renderAttractions();
+
+document.getElementById('attractInput')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter') addAttraction();
+});
+
+// ── ME PAGE ──
+
+// avatar upload
+document.getElementById('avatarInput').addEventListener('change', function(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = document.getElementById('avatarImg');
+    img.src = ev.target.result;
+    img.classList.add('visible');
+    document.getElementById('avatarPlaceholder').classList.add('hidden');
+    showToast('avatar updated ✦');
+  };
+  reader.readAsDataURL(file);
+});
+
+// role model uploads
+[0,1,2,3].forEach(i => {
+  document.getElementById(`rm${i}input`).addEventListener('change', function(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = document.getElementById(`rm${i}img`);
+      img.src = ev.target.result;
+      img.classList.add('visible');
+      document.getElementById(`rm${i}ph`).classList.add('hidden');
+      showToast('inspiration added ✦');
+    };
+    reader.readAsDataURL(file);
+  });
+});
+
+// save profile (localStorage)
+function saveProfile() {
+  const data = {
+    name: document.getElementById('meNameInput').value,
+    goalWeight: document.getElementById('goalWeight').value,
+    goalKcal: document.getElementById('goalKcal').value,
+    goalSleep: document.getElementById('goalSleep').value,
+    goalIntention: document.getElementById('goalIntention').value,
+    affirmation: document.getElementById('affirmationText').value,
+    captions: [0,1,2,3].map(i => document.getElementById(`rm${i}cap`).value),
+    rmInspire: document.getElementById('rmInspireText')?.value || '',
+    attractions: attractions,
+    gratitude: [0,1,2].map(i => document.getElementById(`grat${i}`)?.value || ''),
+  };
+  try { localStorage.setItem('journal_profile', JSON.stringify(data)); } catch(e) {}
+  const btn = document.getElementById('saveProfileBtn');
+  btn.classList.add('saved');
+  btn.querySelector('span:nth-child(2)').textContent = 'saved ✦';
+  setTimeout(() => {
+    btn.classList.remove('saved');
+    btn.querySelector('span:nth-child(2)').textContent = 'save profile';
+  }, 2000);
+  showToast('saved ✮⋆₊˚');
+}
+
+// load profile
+function loadProfile() {
+  try {
+    const raw = localStorage.getItem('journal_profile');
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data.name) document.getElementById('meNameInput').value = data.name;
+    if (data.goalWeight) document.getElementById('goalWeight').value = data.goalWeight;
+    if (data.goalKcal) document.getElementById('goalKcal').value = data.goalKcal;
+    if (data.goalSleep) document.getElementById('goalSleep').value = data.goalSleep;
+    if (data.goalIntention) document.getElementById('goalIntention').value = data.goalIntention;
+    if (data.affirmation) document.getElementById('affirmationText').value = data.affirmation;
+    if (data.captions) data.captions.forEach((c,i) => {
+      if (c) document.getElementById(`rm${i}cap`).value = c;
+    });
+    if (data.rmInspire && document.getElementById('rmInspireText'))
+      document.getElementById('rmInspireText').value = data.rmInspire;
+    if (data.attractions) { attractions = data.attractions; renderAttractions(); }
+    if (data.gratitude) data.gratitude.forEach((g,i) => {
+      const el = document.getElementById(`grat${i}`);
+      if (el && g) el.value = g;
+    });
+  } catch(e) {}
+}
+loadProfile();
+
+// ── LIGHTBOX ──
+function openLightbox(src, caption) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightboxCaption').textContent = caption ? '† ' + caption + ' †' : '';
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeLightbox(); });
+
+// ── MOOD TRACKER ENHANCED ──
+let energyLevel = 0;
+// 直近7日分の日付を動的生成（初期はすべて空）
+const moodHistory = Array.from({length:7}, (_,i) => {
+  const d = new Date(_today);
+  d.setDate(_today.getDate() - (6 - i));
+  return { date: String(d.getDate()), emoji: '·' };
+});
+
+function renderMoodDots() {
+  const wrap = document.getElementById('moodDots');
+  if (!wrap) return;
+  wrap.innerHTML = moodHistory.map((d, i) => `
+    <div class="mood-dot-col">
+      <div class="mood-dot ${i===6?'today':''}">${d.emoji}</div>
+      <div class="mood-dot-date">${d.date}</div>
+    </div>
+  `).join('');
+}
+renderMoodDots();
+
+function saveMoodNote() {
+  const note = document.getElementById('moodNote').value.trim();
+  if (note) showToast('note saved ✦');
+  // update today's history entry
+  moodHistory[6].emoji = currentMood.emoji;
+  renderMoodDots();
+}
+
+function setEnergy(level) {
+  energyLevel = level;
+  document.querySelectorAll('.e-star').forEach((s,i) => {
+    s.classList.toggle('lit', i < level);
+  });
+  showToast('energy logged ✦');
+}
+
+// ── WATER TRACKER ──
+let waterTotal = 0;
+const WATER_GOAL = 2000;
+const waterLog = []; // { ml }
+
+function addWater(ml) {
+  waterTotal = Math.max(0, waterTotal + ml);
+  if (ml > 0) waterLog.push(ml);
+  else if (waterLog.length) waterLog.pop();
+  renderWater();
+  showToast(ml > 0 ? `+${ml}ml 💧` : '取り消し †');
+}
+
+function renderWater() {
+  document.getElementById('waterMl').textContent = waterTotal.toLocaleString();
+  const pct = Math.min(100, Math.round(waterTotal / WATER_GOAL * 100));
+  document.getElementById('waterBar').style.width = pct + '%';
+  // dots
+  const dots = document.getElementById('waterDots');
+  dots.innerHTML = waterLog.map(ml => `
+    <div class="water-dot ${ml >= 500 ? 'full-500' : 'full-250'}" title="${ml}ml"></div>
+  `).join('');
+}
+renderWater();
+
+// ── TIME PROGRESS ──
+function calcTimeProgress() {
+  const now = new Date();
+
+  // day
+  const dayStart  = new Date(now); dayStart.setHours(0,0,0,0);
+  const dayEnd    = new Date(now); dayEnd.setHours(24,0,0,0);
+  const dayPct    = (now - dayStart) / (dayEnd - dayStart) * 100;
+  const dayRemain = Math.round((dayEnd - now) / 3600000);
+
+  // week (Mon start)
+  const dow = (now.getDay() + 6) % 7; // 0=Mon
+  const weekStart = new Date(now); weekStart.setDate(now.getDate() - dow); weekStart.setHours(0,0,0,0);
+  const weekEnd   = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 7);
+  const weekPct   = (now - weekStart) / (weekEnd - weekStart) * 100;
+  const weekRemain = Math.round((weekEnd - now) / 3600000 / 24 * 10) / 10;
+
+  // month
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const monthEnd   = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const monthPct   = (now - monthStart) / (monthEnd - monthStart) * 100;
+  const monthRemain = Math.round((monthEnd - now) / 86400000);
+
+  // year
+  const yearStart = new Date(now.getFullYear(), 0, 1);
+  const yearEnd   = new Date(now.getFullYear() + 1, 0, 1);
+  const yearPct   = (now - yearStart) / (yearEnd - yearStart) * 100;
+  const yearRemain = Math.round((yearEnd - now) / 86400000);
+
+  return { dayPct, dayRemain, weekPct, weekRemain, monthPct, monthRemain, yearPct, yearRemain };
+}
+
+function renderTimeGrid() {
+  const g = document.getElementById('timeGrid');
+  if (!g) return;
+  const t = calcTimeProgress();
+  const fmt = (n) => n.toFixed(1).replace('.0','');
+
+  const items = [
+    { key:'day',   label:'today · 今日',  pct:t.dayPct,   remain:`あと ${t.dayRemain}h`,          ticks:24 },
+    { key:'week',  label:'week · 今週',   pct:t.weekPct,  remain:`あと ${t.weekRemain}日`,          ticks:7  },
+    { key:'month', label:'month · 今月',  pct:t.monthPct, remain:`あと ${t.monthRemain}日`,          ticks:4  },
+    { key:'year',  label:'year · 今年',   pct:t.yearPct,  remain:`あと ${t.yearRemain}日`,           ticks:12 },
+  ];
+
+  g.innerHTML = items.map(item => `
+    <div class="time-card">
+      <div class="time-card-label">
+        <span>${item.label}</span>
+      </div>
+      <div class="time-pct">${fmt(item.pct)}<sup>%</sup></div>
+      <div class="time-remain">${item.remain}</div>
+      <div class="time-bar-wrap">
+        <div class="time-bar-fill ${item.key}" style="width:${item.pct.toFixed(2)}%"></div>
+      </div>
+      <div class="time-ticks">
+        ${Array(item.ticks).fill('<div class="time-tick"></div>').join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+renderTimeGrid();
+// update every minute
+setInterval(() => {
+  renderTimeGrid();
+}, 60000);
+
+// ── MORE MENU ──
+function showMoreMenu(el) {
+  const menu = document.getElementById('moreMenu');
+  menu.classList.toggle('open');
+}
+function goPageFromMore(name) {
+  document.getElementById('moreMenu').classList.remove('open');
+  const navItems = document.querySelectorAll('.ni');
+  navItems.forEach(n => n.classList.remove('active'));
+  navItems[4].classList.add('active'); // ··· stays active
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  window.scrollTo(0,0);
+  if (name==='stats') { renderStatsLog(); setTimeout(() => drawStatsGraph(currentStatsTab), 50); }
+  if (name==='cycle') renderCycle();
+}
+// close more menu on outside click
+document.addEventListener('click', e => {
+  const menu = document.getElementById('moreMenu');
+  if (menu.classList.contains('open') && !e.target.closest('.more-menu') && !e.target.closest('.ni')) {
+    menu.classList.remove('open');
+  }
+});
+
+// ── DIARY ──
+let diaryPosts = [];
+let diaryPhotoDataTemp = null;
+
+function openDiaryModal() {
+  diaryPhotoDataTemp = null;
+  document.getElementById('diaryPhotoPreview').style.display = 'none';
+  document.getElementById('diaryPhotoPH').style.display = 'flex';
+  document.getElementById('diaryCaption').value = '';
+  document.getElementById('diaryModalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDiaryModal() {
+  document.getElementById('diaryModalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+function closeDiaryModalOutside(e) {
+  if (e.target === document.getElementById('diaryModalOverlay')) closeDiaryModal();
+}
+
+document.getElementById('diaryPhotoInput').addEventListener('change', function(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    diaryPhotoDataTemp = ev.target.result;
+    const prev = document.getElementById('diaryPhotoPreview');
+    prev.src = diaryPhotoDataTemp;
+    prev.style.display = 'block';
+    document.getElementById('diaryPhotoPH').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+});
+
+function submitDiary() {
+  const caption = document.getElementById('diaryCaption').value.trim();
+  const mood = document.getElementById('diaryMoodSel').value;
+  const tag = document.getElementById('diaryTagSel').value;
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+  const dateKey = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  diaryPosts.unshift({ id: Date.now(), photo: diaryPhotoDataTemp, caption, mood, tag, date: dateStr, dateKey });
+  closeDiaryModal();
+  renderDiaryGrid();
+  showToast('posted ✦');
+}
+
+function renderDiaryGrid() {
+  renderDiaryWeekly();
+  const grid = document.getElementById('diaryGrid');
+  if (!diaryPosts.length) {
+    grid.innerHTML = '<div class="diary-empty"><span style="font-size:28px;color:var(--mauve-dim);display:block;margin-bottom:10px;">✞</span>写真を追加しよう</div>';
+    return;
+  }
+  grid.innerHTML = diaryPosts.map(p => `
+    <div class="diary-thumb" onclick="openDiaryDetail(${p.id})">
+      ${p.photo
+        ? `<img src="${p.photo}" alt="">`
+        : `<div style="width:100%;height:100%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--dust);">✞</div>`}
+      <div class="diary-thumb-overlay">
+        <span class="diary-thumb-mood">${p.mood.split(' ')[0]}</span>
+        <span class="diary-thumb-tag">${p.tag}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDiaryWeekly() {
+  const wrap = document.getElementById('diaryWeekly');
+  if (!wrap) return;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dow = today.getDay(); // 0=sun
+  // make Mon-Sun week
+  const weekDays = [];
+  const dayLabels = ['月','火','水','木','金','土','日'];
+  const mondayOffset = (dow === 0 ? -6 : 1 - dow);
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() + mondayOffset + i);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const hasPost = diaryPosts.some(p => p.dateKey === key);
+    const isToday = d.getTime() === today.getTime();
+    weekDays.push({ label: dayLabels[i], num: d.getDate(), key, hasPost, isToday });
+  }
+  wrap.innerHTML = `
+    <div class="diary-week-row">
+      ${weekDays.map(d => `
+        <div class="diary-week-day">
+          <div class="diary-week-lbl">${d.label}</div>
+          <div class="diary-week-dot ${d.hasPost ? 'has-post' : ''} ${d.isToday ? 'is-today' : ''}">
+            ${d.hasPost ? '✦' : d.num}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function openDiaryDetail(id) {
+  const p = diaryPosts.find(x => x.id === id);
+  if (!p) return;
+  const overlay = document.getElementById('diaryDetailOverlay');
+  document.getElementById('diaryDetailImg').src = p.photo || '';
+  document.getElementById('diaryDetailImg').style.display = p.photo ? 'block' : 'none';
+  document.getElementById('diaryDetailDate').textContent = p.date;
+  document.getElementById('diaryDetailMood').textContent = p.mood.split(' ')[0];
+  document.getElementById('diaryDetailCaption').textContent = p.caption || '—';
+  document.getElementById('diaryDetailTag').textContent = '† ' + p.tag;
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDiaryDetail() {
+  document.getElementById('diaryDetailOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── CYCLE ──
+let cycleStartDates = [];
+let cycleLength = 28;
+let periodLength = 5;
+
+function logCycleStart() {
+  const val = document.getElementById('cycleStartInput').value;
+  if (!val) { showToast('日付を選んでね †'); return; }
+  cycleStartDates.unshift(new Date(val));
+  cycleLength = parseInt(document.getElementById('cycleLengthInput').value) || 28;
+  periodLength = parseInt(document.getElementById('periodLengthInput').value) || 5;
+  renderCycle();
+  showToast('記録しました ✦');
+}
+
+function renderCycle() {
+  cycleLength = parseInt(document.getElementById('cycleLengthInput')?.value) || 28;
+  periodLength = parseInt(document.getElementById('periodLengthInput')?.value) || 5;
+
+  if (!cycleStartDates.length) {
+    document.getElementById('cycleDayNum').textContent = '—';
+    document.getElementById('cyclePhase').textContent = '周期未記録';
+    document.getElementById('cycleDayLabel').textContent = '周期開始日を記録しよう';
+    document.getElementById('cycleLastLog').textContent = '';
+    renderCycleMap(null);
+    return;
+  }
+
+  const lastStart = cycleStartDates[0];
+  const today = new Date(); today.setHours(0,0,0,0);
+  const diff = Math.floor((today - lastStart) / 86400000);
+  const dayInCycle = (diff % cycleLength) + 1;
+  const ovulationDay = cycleLength - 14;
+  const fertileStart = ovulationDay - 2;
+  const pmsStart = ovulationDay + 3;
+
+  let phase, phaseLabel;
+  if (dayInCycle <= periodLength)     { phase = 'period';  phaseLabel = '🌸 生理中'; }
+  else if (dayInCycle <= fertileStart){ phase = 'follicular'; phaseLabel = '🌱 卵胞期'; }
+  else if (dayInCycle <= ovulationDay+1){ phase = 'fertile'; phaseLabel = '🌼 排卵期'; }
+  else if (dayInCycle <= pmsStart)    { phase = 'luteal';  phaseLabel = '🌙 黄体期'; }
+  else                                { phase = 'pms';     phaseLabel = '⚡ PMS期'; }
+
+  document.getElementById('cycleDayNum').textContent = dayInCycle;
+  document.getElementById('cyclePhase').textContent = phaseLabel;
+  document.getElementById('cycleDayLabel').textContent = `周期 ${dayInCycle} 日目 / ${cycleLength}日`;
+  document.getElementById('cycleLastLog').textContent =
+    `前回開始日: ${lastStart.toLocaleDateString('ja-JP', {month:'long',day:'numeric'})}`;
+
+  renderCycleMap(lastStart);
+}
+
+function renderCycleMap(lastStart) {
+  const map = document.getElementById('cycleMap');
+  if (!map) return;
+  if (!lastStart) { map.innerHTML = ''; return; }
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  const ovulationDay = cycleLength - 14;
+  const fertileStart = ovulationDay - 2;
+  const pmsStart = ovulationDay + 3;
+
+  // 曜日ヘッダー
+  const dayHeaders = ['月','火','水','木','金','土','日'].map(d =>
+    `<div class="cycle-cell" style="background:transparent;border-color:transparent;color:var(--dust);font-size:8px;">${d}</div>`
+  ).join('');
+
+  // 開始曜日オフセット（月曜=0）
+  const startDow = (lastStart.getDay() + 6) % 7;
+  const blanks = Array(startDow).fill(`<div class="cycle-cell" style="background:transparent;border-color:transparent;"></div>`).join('');
+
+  const cells = Array.from({length: cycleLength}, (_, i) => {
+    const d = i + 1;
+    const cellDate = new Date(lastStart);
+    cellDate.setDate(lastStart.getDate() + i);
+    const isToday = cellDate.getTime() === today.getTime();
+
+    // 生理日は記録したperiodLength日間
+    let cls = '';
+    if (d <= periodLength) cls = 'period';
+    else if (d >= fertileStart && d <= ovulationDay+1) cls = 'fertile';
+    else if (d >= pmsStart) cls = 'pms';
+    if (isToday) cls += ' today';
+
+    const dateNum = cellDate.getDate();
+    return `<div class="cycle-cell ${cls}" title="${d}日目 (${cellDate.getMonth()+1}/${dateNum})">${dateNum}</div>`;
+  }).join('');
+
+  map.innerHTML = dayHeaders + blanks + cells;
+}
+
+function toggleSymptom(el) {
+  el.classList.toggle('active');
+}
+
+function saveSymptoms() {
+  const active = [...document.querySelectorAll('.sym-chip.active')].map(el => el.textContent.trim());
+  if (!active.length) { showToast('症状を選んでね †'); return; }
+  const today = new Date();
+  const dateKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const dateStr = today.toLocaleDateString('ja-JP', { month:'long', day:'numeric' });
+  const phaseEl = document.getElementById('cyclePhase');
+  const phase = phaseEl ? phaseEl.textContent : '—';
+  const mood = currentMood.emoji + ' ' + currentMood.label;
+  const existing = symptomLog.findIndex(s => s.dateKey === dateKey);
+  const entry = { dateKey, dateStr, symptoms: active, mood, phase };
+  if (existing >= 0) symptomLog[existing] = entry;
+  else symptomLog.unshift(entry);
+  renderSymptomHistory();
+  document.querySelectorAll('.sym-chip.active').forEach(c => c.classList.remove('active'));
+  showToast('体調を記録しました ✦');
+}
+
+function renderSymptomHistory() {
+  const el = document.getElementById('symptomHistory');
+  if (!el) return;
+  if (!symptomLog.length) { el.innerHTML = '<div style="padding:8px 0;color:var(--dust);">まだ記録がありません ✦</div>'; return; }
+  el.innerHTML = symptomLog.map(s => `
+    <div style="padding:12px 0;border-bottom:1px solid var(--border);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+        <span style="font-size:10px;letter-spacing:2px;color:var(--dust);">${s.dateStr}</span>
+        <span style="font-size:9px;color:var(--mauve-dim);letter-spacing:1px;">${s.phase}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+        <span style="font-size:13px;">${s.mood.split(' ')[0]}</span>
+        <span style="font-size:9px;letter-spacing:1px;color:var(--dust);">${s.mood.split(' ').slice(1).join(' ')}</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;">
+        ${s.symptoms.map(sym => `<span style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:10px;padding:2px 8px;border:1px solid rgba(212,132,158,0.25);color:var(--rose);border-radius:20px;background:rgba(212,132,158,0.06);">${sym}</span>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// init today's date in cycle input
+const _cd = new Date();
+document.getElementById('cycleStartInput').value =
+  `${_cd.getFullYear()}-${String(_cd.getMonth()+1).padStart(2,'0')}-${String(_cd.getDate()).padStart(2,'0')}`;
+renderCycle();
+
+// ── TIMER ──
+let timerTotal = 100 * 60; // seconds
+let timerRemain = timerTotal;
+let timerRunning = false;
+let timerInterval = null;
+let timerSessions = [];
+const TIMER_CIRCUMFERENCE = 2 * Math.PI * 88; // r=88
+
+function setTimerPreset(el, minutes) {
+  if (timerRunning) return;
+  document.querySelectorAll('.timer-preset').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  timerTotal = minutes * 60;
+  timerRemain = timerTotal;
+  updateTimerDisplay();
+}
+
+function timerToggle() {
+  if (timerRunning) {
+    timerRunning = false;
+    clearInterval(timerInterval);
+    document.getElementById('timerStartBtn').textContent = '▶ resume';
+    document.getElementById('timerStartBtn').classList.remove('running');
+    showToast('一時停止 †');
+  } else {
+    timerRunning = true;
+    const btn = document.getElementById('timerStartBtn');
+    btn.textContent = '⏸ pause';
+    btn.classList.add('running');
+    timerInterval = setInterval(() => {
+      timerRemain--;
+      updateTimerDisplay();
+      if (timerRemain <= 0) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        btn.textContent = '▶ start';
+        btn.classList.remove('running');
+        const now = new Date();
+        const label = `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')} — ${timerTotal/60}min ✦`;
+        timerSessions.unshift(label);
+        renderTimerSessions();
+        showToast('終了！お疲れ様 ✦');
+      }
+    }, 1000);
+  }
+}
+
+function timerReset() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerRemain = timerTotal;
+  const btn = document.getElementById('timerStartBtn');
+  btn.textContent = '▶ start';
+  btn.classList.remove('running');
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerRemain / 60);
+  const s = timerRemain % 60;
+  document.getElementById('timerDisplay').textContent =
+    `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const pct = timerRemain / timerTotal;
+  const offset = TIMER_CIRCUMFERENCE * (1 - pct);
+  const ring = document.getElementById('timerRingProg');
+  if (ring) {
+    ring.style.strokeDasharray = TIMER_CIRCUMFERENCE;
+    ring.style.strokeDashoffset = offset;
+    ring.style.stroke = pct > 0.5 ? 'var(--mauve)' : pct > 0.2 ? 'var(--rose)' : 'var(--neon-pink)';
+  }
+}
+
+function renderTimerSessions() {
+  const el = document.getElementById('timerSessionLog');
+  if (!el) return;
+  if (!timerSessions.length) { el.textContent = 'セッションがまだありません ✦'; return; }
+  el.innerHTML = timerSessions.map(s =>
+    `<div style="padding:6px 0;border-bottom:1px solid var(--border);">${s}</div>`
+  ).join('');
+}
+
+// init timer ring
+updateTimerDisplay();
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+// ── DATE ──
+const now = new Date();
+const days = ['sun','mon','tue','wed','thu','fri','sat'];
+const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+document.getElementById('dateDisplay').textContent =
+  `${days[now.getDay()]} · ${months[now.getMonth()]} ${now.getDate()} · ${now.getFullYear()}`;
+
+// ── WEATHER ──
+const WMO_ICONS = {
+  0:'☀️', 1:'🌤', 2:'⛅', 3:'☁️',
+  45:'🌫', 48:'🌫',
+  51:'🌦', 53:'🌦', 55:'🌧',
+  61:'🌧', 63:'🌧', 65:'🌧',
+  71:'🌨', 73:'🌨', 75:'❄️',
+  77:'❄️', 80:'🌦', 81:'🌧', 82:'⛈',
+  85:'🌨', 86:'❄️',
+  95:'⛈', 96:'⛈', 99:'⛈',
+};
+
+async function fetchWeather() {
+  const pill = document.getElementById('weatherPill');
+  const iconEl = document.getElementById('weatherIcon');
+  const tempEl = document.getElementById('weatherTemp');
+  iconEl.textContent = '…'; tempEl.textContent = '';
+  try {
+    // get location
+    const pos = await new Promise((res, rej) =>
+      navigator.geolocation.getCurrentPosition(res, rej, { timeout: 8000 })
+    );
+    const { latitude: lat, longitude: lon } = pos.coords;
+    // Open-Meteo (無料・APIキー不要)
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&current=temperature_2m,weathercode&temperature_unit=celsius&timezone=auto`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const temp = Math.round(data.current.temperature_2m);
+    const code = data.current.weathercode;
+    const icon = WMO_ICONS[code] || '🌡';
+    iconEl.textContent = icon;
+    tempEl.textContent = temp + '°';
+    pill.title = `現在地の気温: ${temp}°C`;
+    showToast(`${icon} ${temp}°C ✦`);
+  } catch(e) {
+    iconEl.textContent = '📍';
+    tempEl.textContent = '—°';
+    if (e.code === 1) showToast('位置情報を許可してね †');
+    else showToast('天気取得できず †');
+  }
+}
+// 起動時に自動取得
+if (navigator.geolocation) {
+  setTimeout(() => fetchWeather(), 1200);
+}
+</script>
+
+</body>
+</html>
